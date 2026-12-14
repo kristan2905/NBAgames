@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Court &amp; Pitch Edge — Multi-Sport Analytics &amp; Prediction Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#090d16',
+            cardbg: '#111827',
+            cardelev: '#172033',
+            accent: '#38bdf8',
+            emeraldwin: '#10b981',
+            amberwarn: '#f59e0b',
+            rosealert: '#f43f5e',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle scrollbar for dense tables and date bars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Top Sticky Navigation & Injury Alert Ticker -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-md">
+    <!-- Daily Injury Alert Banner -->
+    <div class="border-b border-amber-500/20 bg-gradient-to-r from-amber-950/50 via-slate-900 to-rose-950/40 px-3 py-2 sm:px-6">
+      <div class="mx-auto flex max-w-7xl flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2 text-xs font-medium text-amber-300">
+          <span class="inline-flex h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="font-semibold uppercase tracking-wider text-amber-200">Daily Injury &amp; Lock Feed (Dec 14, 2026):</span>
+          <span id="injuryTickerText" class="text-slate-300">
+            Giannis Antetokounmpo (MIA - Toe Soreness, Q), Jalen Johnson (ATL - Ankle, GTD), Anthony Edwards (MIN - Knee, OUT), Cade Cunningham (DET - Knee, OUT), Tyrese Haliburmton (IND - Calf, OUT) • BOS 115-105 BKN, OKC 116-110 TOR, IND 122-108 DET Final.
+          </span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-sky-300 border border-sky-500/20">
+            Times in PHT (+08:00) • 1-Day-Prior Lock Active
+          <p class="text-xs text-slate-400">Win Probabilities, Tactical Edge, Daily Injuries &amp; Top 10 Props per Game</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <!-- Custom SVG Brand Mark -->
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 via-indigo-500/20 to-emerald-500/20 border border-sky-400/30">
+          <svg class="h-6 w-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">Court &amp; Pitch Edge</h1>
+            <span class="hidden rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300 border border-emerald-500/30 sm:inline-block">
+              v2026.4 Model
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Win Probabilities, Tactical Edge, Daily Injuries &amp; Top 5 Props per Game</p>
+        </div>
+      </div>
+
+      <!-- One-Day-Prior Pre-Game Lock Mode Toggle -->
+      <div class="flex items-center gap-2 rounded-xl bg-slate-900 p-1 border border-slate-800">
+        <button
+          id="modeLiveBtn"
+          type="button"
+          onclick="setSnapshotMode('live')"
+          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm"
+        >
+          Latest + Injury Adj.
+        </button>
+        <button
+          id="modePriorBtn"
+          type="button"
+          onclick="setSnapshotMode('prior')"
+          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all text-slate-300 hover:text-white"
+        >
+          1-Day-Prior Lock (-24h)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl px-3 py-5 sm:px-6 space-y-6">
+    <!-- Disclaimer Banner -->
+    <section aria-label="Analytical Disclaimer" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-start gap-2.5">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <p class="text-xs leading-relaxed text-slate-300">
+            <strong class="text-white">Analytical Model Notice:</strong> All team win probabilities, prop win rates, tactical ratings, and daily injury adjustments are statistical estimates derived from historical performance, matchup pacing, lineup roles, and daily availability reports—<span class="text-amber-300 font-medium">not 100% guaranteed outcomes</span>. Pre-game models are locked 24 hours prior to scheduled start and re-weighted daily for confirmed injuries.
+          </p>
+        </div>
+        <div id="lockStatusBadge" class="shrink-0 self-start rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] font-medium text-emerald-300 border border-emerald-500/20 sm:self-center">
+          Active: Latest Injury-Adjusted Model
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar: Sport Tabs, Date Switcher (Today + Next 3 Days), Search & Filter -->
+    <section class="space-y-4 rounded-2xl border border-slate-800/90 bg-[#111827] p-4 shadow-lg">
+      <!-- Sport Category Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Sport Categories">
+          <button
+            id="tab-nba"
+            type="button"
+            onclick="setActiveSport('nba')"
+            class="sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-sky-500 text-slate-950 sm:text-sm"
+          >
+            <span>🏀</span>
+            <span>NBA</span>
+            <span id="count-nba" class="rounded-full bg-slate-950/20 px-2 py-0.5 text-[11px] tabular-nums">0</span>
+          </button>
+          <button
+            id="tab-other-bball"
+            type="button"
+            onclick="setActiveSport('other-bball')"
+            class="sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-800 hover:text-white sm:text-sm"
+          >
+            <span>🌐</span>
+            <span>Other Basketball</span>
+            <span id="count-other-bball" class="rounded-full bg-slate-700/80 px-2 py-0.5 text-[11px] tabular-nums">0</span>
+          </button>
+          <button
+            id="tab-soccer"
+            type="button"
+            onclick="setActiveSport('soccer')"
+            class="sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-800 hover:text-white sm:text-sm"
+          >
+            <span>⚽</span>
+            <span>Soccer</span>
+            <span id="count-soccer" class="rounded-full bg-slate-700/80 px-2 py-0.5 text-[11px] tabular-nums">0</span>
+          </button>
+          <button
+            id="tab-players"
+            type="button"
+            onclick="setActiveSport('players')"
+            class="sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-800 hover:text-white sm:text-sm"
+          >
+            <span>📋</span>
+            <span>Player Scouting &amp; Injuries</span>
+            <span id="count-players" class="rounded-full bg-slate-700/80 px-2 py-0.5 text-[11px] tabular-nums">0</span>
+          </button>
+        </div>
+
+        <!-- Quick Summary Counters -->
+        <div class="flex items-center gap-3 text-xs text-slate-400">
+          <span>Showing <strong id="visibleGamesCount" class="text-white tabular-nums">0</strong> <span id="visibleItemLabel">matchups</span></span>
+          <span class="text-slate-700">|</span>
+          <span>Top <strong class="text-emerald-400 tabular-nums">10</strong> props/game</span>
+        </div>
+      </div>
+
+      <!-- Date Switcher (Today Dec 14 + Next 3 Days Dec 15-17) & Search/Sub-filter -->
+      <div class="grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-4 lg:grid-cols-12 lg:items-center">
+        <!-- Date Pills -->
+        <div class="lg:col-span-7 flex flex-wrap gap-2" id="dateSwitcher">
+          <button
+            type="button"
+            data-date="2026-12-14"
+            onclick="setSelectedDate('2026-12-14')"
+            class="date-btn flex-1 min-w-[115px] rounded-xl border px-3 py-2 text-left transition-all bg-sky-500/15 border-sky-400 text-white"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Today</span>
+              <span class="text-[10px] text-slate-400">Mon</span>
+            </div>
+            <div class="text-xs font-bold sm:text-sm">Dec 14</div>
+          </button>
+
+          <button
+            type="button"
+            data-date="2026-12-15"
+            onclick="setSelectedDate('2026-12-15')"
+            class="date-btn flex-1 min-w-[115px] rounded-xl border px-3 py-2 text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Day +1</span>
+              <span class="text-[10px] text-slate-500">Tue</span>
+            </div>
+            <div class="text-xs font-bold sm:text-sm">Dec 15</div>
+          </button>
+
+          <button
+            type="button"
+            data-date="2026-12-16"
+            onclick="setSelectedDate('2026-12-16')"
+            class="date-btn flex-1 min-w-[115px] rounded-xl border px-3 py-2 text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Day +2</span>
+              <span class="text-[10px] text-slate-500">Wed</span>
+            </div>
+            <div class="text-xs font-bold sm:text-sm">Dec 16</div>
+          </button>
+
+          <button
+            type="button"
+            data-date="2026-12-17"
+            onclick="setSelectedDate('2026-12-17')"
+            class="date-btn flex-1 min-w-[115px] rounded-xl border px-3 py-2 text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Day +3</span>
+              <span class="text-[10px] text-slate-500">Thu</span>
+            </div>
+            <div class="text-xs font-bold sm:text-sm">Dec 17</div>
+          </button>
+
+          <button
+            type="button"
+            data-date="ALL"
+            onclick="setSelectedDate('ALL')"
+            class="date-btn flex-1 min-w-[115px] rounded-xl border px-3 py-2 text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Full Slate</span>
+              <span class="text-[10px] text-slate-500">4 Days</span>
+            </div>
+            <div class="text-xs font-bold sm:text-sm">Dec 14–17</div>
+          </button>
+        </div>
+
+        <!-- Search & League Filter -->
+        <div class="lg:col-span-5 flex flex-col gap-2 sm:flex-row">
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              oninput="handleFilterChange()"
+              placeholder="Search team, player, or league..."
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:text-sm"
+            />
+          </div>
+          <select
+            id="leagueFilter"
+            onchange="handleFilterChange()"
+            aria-label="Filter by League"
+            class="rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-2 text-xs font-medium text-slate-200 focus:border-sky-400 focus:outline-none sm:text-sm"
+          >
+            <option value="ALL">All Leagues</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip for Selected Date & Sport -->
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" id="kpiStrip">
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-3.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Slate Matchups</div>
+        <div id="kpiGames" class="mt-1 text-xl font-extrabold text-white tabular-nums">0</div>
+        <div class="mt-0.5 text-[11px] text-sky-400">Full 4-day slate indexed</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-3.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Highest Win Prob</div>
+        <div id="kpiTopProb" class="mt-1 text-xl font-extrabold text-emerald-400 tabular-nums">--%</div>
+        <div id="kpiTopTeam" class="mt-0.5 truncate text-[11px] text-slate-400">Awaiting selection</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-3.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Peak Prop Win Rate</div>
+        <div id="kpiTopProp" class="mt-1 text-xl font-extrabold text-amber-300 tabular-nums">--%</div>
+        <div id="kpiTopPropName" class="mt-0.5 truncate text-[11px] text-slate-400">Top-10 model pick</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-3.5">
+        <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Injury Flags Today</div>
+        <div id="kpiInjuries" class="mt-1 text-xl font-extrabold text-rose-400 tabular-nums">0</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">Synced with daily report</div>
+      </div>
+    </section>
+
+    <!-- Dedicated Top 10 Slate-Wide Highest Win-Rate Props Leaderboard -->
+    <section id="slateLeaderboardSection" class="space-y-3">
+      <!-- Dynamically populated with the Top 10 highest win-rate props across the active filter/slate -->
+    </section>
+
+    <!-- Games & Top-10 Props Container -->
+    <section id="gamesContainer" class="space-y-5">
+      <!-- Dynamically rendered matchup cards, top 10 props boards, or Player Scouting Hub -->
+    </section>
+
+    <!-- Games & Top-5 Props Container -->
+    <section id="gamesContainer" class="space-y-5">
+      <!-- Dynamically rendered matchup cards, top 5 props tables, or Player Scouting Hub -->
+    </section>
+
+    <!-- Persistent Player Scouting, Stats & Injury Matrix Section -->
+    <section id="playerScoutingSection" class="space-y-4 pt-2">
+      <!-- Populated dynamically with verified 2026-27 NBA player stats, play styles & injuries -->
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-800/90 bg-[#0b101d] px-3 py-6 sm:px-6">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <strong class="text-slate-200">Court &amp; Pitch Edge</strong> — Multi-Sport Predictive Analytics &amp; Daily Prop Matrix (NBA, EuroLeague/PBA/NBL, &amp; Global Soccer).
+      </div>
+      <div>
+        Estimates only • Check official league lineups prior to tipoff or kickoff.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Toast / Detail Banner -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl border border-sky-500/30 bg-slate-900/95 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur-md">
+    <div id="toastMessage"></div>
+  </div>
+
+  <script>
+    /**
+     * Court & Pitch Edge — Data Model & Rendering Engine
+     * Covers Dec 14, 2026 (Today) through Dec 17, 2026 (+3 Days)
+     * Supports switching between:
+     *   - 'live': Latest model incorporating daily injury & rotation updates
+     *   - 'prior': One-Day-Prior Pre-Game Lock (-24h baseline snapshot)
+     */
+
+    const STATE = {
+      sport: 'nba', // 'nba' | 'other-bball' | 'soccer' | 'players'
+      date: '2026-12-14', // '2026-12-14' | '2026-12-15' | '2026-12-16' | '2026-12-17'
+      snapshotMode: 'live', // 'live' | 'prior'
+      search: '',
+      league: 'ALL',
+      playerTeam: 'ALL',
+      playerStatus: 'ALL',
+      playerFocus: 'ALL',
+      expandedProps: {}
+    };
+
+    const PLAYERS_DATA = [
+      {
+        id: 'plr-luka-doncic',
+        name: 'Luka Dončić',
+        team: 'LAL',
+        position: 'PG / SG',
+        status: 'Out',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'OUT (Calf; out until at least Dec 16, 2026) — boosts Austin Reaves & Walker Kessler usage.',
+        availabilityWindow: 'OUT (Calf) • Out Until At Least Dec 16, 2026',
+        stats: [
+          { label: 'PPG', value: '35.9' },
+          { label: 'APG', value: '7.9' }
+        ],
+        playStyle: 'High-usage heliocentric primary ball-handler, step-back 3-level scorer & PnR playmaker.'
+      },
+      {
+        id: 'plr-walker-kessler',
+        name: 'Walker Kessler',
+        team: 'LAL',
+        position: 'C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; anchoring paint rebounding (11.2 RPG) and rim protection for LAL.',
+        availabilityWindow: 'Active • Next vs NOP Dec 15 (11:00 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '11.2' }
+        ],
+        playStyle: 'Vertical rim-protecting anchor, offensive glass cleaner & lob finisher.'
+      },
+      {
+        id: 'plr-victor-wembanyama',
+        name: 'Victor Wembanyama',
+        team: 'SAS',
+        position: 'PF / C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active / In-game vs LAC on Dec 14, 8:00 AM PHT.',
+        availabilityWindow: 'Active / In-Game • SAS vs LAC Dec 14 (8:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '31.6' },
+          { label: 'RPG', value: '12.3' }
+        ],
+        playStyle: 'Unicorn rim-protecting big, pick-and-pop perimeter spacer, trailer & transition finisher.'
+      },
+      {
+        id: 'plr-shai-gilgeous-alexander',
+        name: 'Shai Gilgeous-Alexander',
+        team: 'OKC',
+        position: 'PG / SG',
+        status: 'Active',
+        focus: 'Two-Way & Scoring',
+        injuryNote: 'Active; led OKC to 116–110 win vs TOR on Dec 14, 4:30 AM PHT.',
+        availabilityWindow: 'Active • Won 116-110 vs TOR Dec 14 (4:30 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '31.3' }
+        ],
+        playStyle: 'Shifty midrange/drive creator, foul-drawing slasher & two-way perimeter defender.'
+      },
+      {
+        id: 'plr-isaiah-hartenstein',
+        name: 'Isaiah Hartenstein',
+        team: 'OKC',
+        position: 'C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; recorded 11.1 RPG baseline in OKC frontcourt.',
+        availabilityWindow: 'Active • Played Dec 14 vs TOR (4:30 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '11.1' }
+        ],
+        playStyle: 'High-post DHO facilitator, offensive rebounder & physical paint anchor.'
+      },
+      {
+        id: 'plr-scottie-barnes',
+        name: 'Scottie Barnes',
+        team: 'TOR',
+        position: 'SF / PF',
+        status: 'Active',
+        focus: 'Two-Way & Playmaking',
+        injuryNote: 'Active; played Dec 14 at OKC (4:30 AM PHT).',
+        availabilityWindow: 'Active • Played Dec 14 @ OKC (4:30 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '29.0' }
+        ],
+        playStyle: 'Point-forward initiator, downhill slasher, switchable defender & secondary playmaker.'
+      },
+      {
+        id: 'plr-immanuel-quickley',
+        name: 'Immanuel Quickley',
+        team: 'TOR',
+        position: 'PG / SG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; primary guard distributor (7.4 APG) for Toronto.',
+        availabilityWindow: 'Active • Next @ CHA Dec 15 (8:00 AM PHT)',
+        stats: [
+          { label: 'APG', value: '7.4' }
+        ],
+        playStyle: 'PnR pull-up guard, floater scorer & perimeter distributor.'
+      },
+      {
+        id: 'plr-giannis-antetokounmpo',
+        name: 'Giannis Antetokounmpo',
+        team: 'MIA',
+        position: 'PF / C',
+        status: 'Questionable',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Left toe soreness (listed on injury report); next at DAL Dec 15, 9:00 AM PHT.',
+        availabilityWindow: 'Questionable (Left Toe) • At DAL Dec 15 (9:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '27.9' },
+          { label: 'RPG', value: '12.6' }
+        ],
+        playStyle: 'Rim-pressure transition powerhouse, paint finisher & versatile help defender.'
+      },
+      {
+        id: 'plr-davion-mitchell',
+        name: 'Davion Mitchell',
+        team: 'MIA',
+        position: 'PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; primary point-of-attack defender & playmaker (8.6 APG) for MIA.',
+        availabilityWindow: 'Active • Next @ DAL Dec 15 (9:00 AM PHT)',
+        stats: [
+          { label: 'APG', value: '8.6' }
+        ],
+        playStyle: 'On-ball perimeter stopper, PnR table-setter & downhill drive-and-kick guard.'
+      },
+      {
+        id: 'plr-jayson-tatum',
+        name: 'Jayson Tatum',
+        team: 'BOS',
+        position: 'SF / PF',
+        status: 'Active',
+        focus: 'Two-Way & Scoring',
+        injuryNote: 'Active; won 115–105 at BKN on Dec 14 with Paul George, Neemias Queta & Payton Pritchard OUT.',
+        availabilityWindow: 'Active • Next vs WAS Dec 15 (8:30 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '26.3' },
+          { label: 'APG', value: '6.7' }
+        ],
+        playStyle: 'Two-way three-level wing scorer, pull-up shooter & secondary playmaker.'
+      },
+      {
+        id: 'plr-jamal-murray',
+        name: 'Jamal Murray',
+        team: 'DEN',
+        position: 'PG / SG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; next game at POR on Dec 16, 12:00 PM PHT.',
+        availabilityWindow: 'Active • Next @ POR Dec 16 (12:00 PM PHT)',
+        stats: [
+          { label: 'PPG', value: '25.9' }
+        ],
+        playStyle: 'Two-man PnR shot-maker, pull-up perimeter shooter & clutch closer.'
+      },
+      {
+        id: 'plr-donovan-mitchell',
+        name: 'Donovan Mitchell',
+        team: 'CLE',
+        position: 'SG / PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; next game vs SAS on Dec 16, 9:00 AM PHT.',
+        availabilityWindow: 'Active • Next vs SAS Dec 16 (9:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '25.6' }
+        ],
+        playStyle: 'Explosive pull-up guard, paint finisher & off-dribble three-point threat.'
+      },
+      {
+        id: 'plr-jarrett-allen',
+        name: 'Jarrett Allen',
+        team: 'CLE',
+        position: 'C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; converting 64.1% FG as Cleveland’s primary PnR roll finisher.',
+        availabilityWindow: 'Active • Next vs SAS Dec 16 (9:00 AM PHT)',
+        stats: [
+          { label: 'FG%', value: '64.1%' }
+        ],
+        playStyle: 'High-efficiency vertical lob/roll big, rim protector & offensive rebounder.'
+      },
+      {
+        id: 'plr-jalen-brunson',
+        name: 'Jalen Brunson',
+        team: 'NYK',
+        position: 'PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; next game at HOU on Dec 15, 9:30 AM PHT.',
+        availabilityWindow: 'Active • Next @ HOU Dec 15 (9:30 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '25.6' }
+        ],
+        playStyle: 'Crafty footwork scorer, midrange/float-game maestro & half-court pace controller.'
+      },
+      {
+        id: 'plr-cooper-flagg',
+        name: 'Cooper Flagg',
+        team: 'DAL',
+        position: 'SF / PF',
+        status: 'Active',
+        focus: 'Two-Way & Playmaking',
+        injuryNote: 'Active; elevated primary creation with Kyrie Irving (Doubtful) & Dereck Lively II (OUT).',
+        availabilityWindow: 'Active • Next vs MIA Dec 15 (9:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '25.2' },
+          { label: 'APG', value: '7.0' }
+        ],
+        playStyle: 'Point-forward connector, high-motor two-way wing, cutter & secondary creator.'
+      },
+      {
+        id: 'plr-darius-acuff-jr',
+        name: 'Darius Acuff Jr.',
+        team: 'SAC',
+        position: 'PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; high perimeter usage with Keegan Murray OUT for Sacramento.',
+        availabilityWindow: 'Active • vs NOP Dec 14 (10:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '25.1' },
+          { label: 'APG', value: '6.9' }
+        ],
+        playStyle: 'Fast-paced guard creator, PnR distributor & perimeter scorer.'
+      },
+      {
+        id: 'plr-franz-wagner',
+        name: 'Franz Wagner',
+        team: 'ORL',
+        position: 'SF / PF',
+        status: 'Active',
+        focus: 'Two-Way & Playmaking',
+        injuryNote: 'Active; paired with Desmond Bane on Orlando’s wing rotation.',
+        availabilityWindow: 'Active • Next vs PHI Dec 15 (8:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.7' },
+          { label: 'APG', value: '7.7' }
+        ],
+        playStyle: 'Size-mismatch slasher, secondary playmaker & wing defender.'
+      },
+      {
+        id: 'plr-tyrese-maxey',
+        name: 'Tyrese Maxey',
+        team: 'PHI',
+        position: 'PG / SG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; paired with Joel Embiid (9.1 RPG) for Philadelphia.',
+        availabilityWindow: 'Active • Next @ ORL Dec 15 (8:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.6' }
+        ],
+        playStyle: 'High-speed transition guard, pull-up three shooter & rim attacker.'
+      },
+      {
+        id: 'plr-joel-embiid',
+        name: 'Joel Embiid',
+        team: 'PHI',
+        position: 'C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; averaging 9.1 RPG as Philadelphia’s interior anchor.',
+        availabilityWindow: 'Active • Next @ ORL Dec 15 (8:00 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '9.1' }
+        ],
+        playStyle: 'Face-up midrange/post center, foul-drawing hub & interior glass cleaner.'
+      },
+      {
+        id: 'plr-austin-reaves',
+        name: 'Austin Reaves',
+        team: 'LAL',
+        position: 'SG / PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; primary perimeter initiator while Luka Dončić (Calf) is OUT.',
+        availabilityWindow: 'Active • Next vs NOP Dec 15 (11:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.5' }
+        ],
+        playStyle: 'Off-ball/PnR primary playmaker, crafty finisher & shooting foul magnet.'
+      },
+      {
+        id: 'plr-devin-booker',
+        name: 'Devin Booker',
+        team: 'PHO',
+        position: 'SG / PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; next game vs ATL on Dec 15, 10:00 AM PHT.',
+        availabilityWindow: 'Active • Next vs ATL Dec 15 (10:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.5' }
+        ],
+        playStyle: 'Midrange pull-up specialist, off-screen/PnR scorer & secondary initiator.'
+      },
+      {
+        id: 'plr-anthony-davis',
+        name: 'Anthony Davis',
+        team: 'WAS',
+        position: 'PF / C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; next game at BOS on Dec 15, 8:30 AM PHT.',
+        availabilityWindow: 'Active • Next @ BOS Dec 15 (8:30 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.5' },
+          { label: 'RPG', value: '10.8' }
+        ],
+        playStyle: 'Elite rim protector, lob/roll big & face-up/midrange scorer.'
+      },
+      {
+        id: 'plr-deni-avdija',
+        name: 'Deni Avdija',
+        team: 'POR',
+        position: 'SF / PF',
+        status: 'Active',
+        focus: 'Two-Way & Playmaking',
+        injuryNote: 'Active; paired with Donovan Clingan (11.2 RPG) in Portland.',
+        availabilityWindow: 'Active • Next vs DEN Dec 16 (12:00 PM PHT)',
+        stats: [
+          { label: 'PPG', value: '24.0' },
+          { label: 'APG', value: '6.2' }
+        ],
+        playStyle: 'Point-forward slasher, transition runner & multi-positional defender.'
+      },
+      {
+        id: 'plr-donovan-clingan',
+        name: 'Donovan Clingan',
+        team: 'POR',
+        position: 'C',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; averaging 11.2 RPG in Portland’s starting frontcourt.',
+        availabilityWindow: 'Active • Next vs DEN Dec 16 (12:00 PM PHT)',
+        stats: [
+          { label: 'RPG', value: '11.2' }
+        ],
+        playStyle: 'Drop-coverage rim protector, offensive rebounder & screen-setter.'
+      },
+      {
+        id: 'plr-nikola-jokic',
+        name: 'Nikola Jokić',
+        team: 'DEN',
+        position: 'C',
+        status: 'Active',
+        focus: 'Playmaking & Rebounding',
+        injuryNote: 'Active; next game at POR on Dec 16, 12:00 PM PHT.',
+        availabilityWindow: 'Active • Next @ POR Dec 16 (12:00 PM PHT)',
+        stats: [
+          { label: 'PPG', value: '23.8' },
+          { label: 'RPG', value: '10.7' },
+          { label: 'APG', value: '8.9' }
+        ],
+        playStyle: 'Hub playmaker, touch finisher, high-post facilitator & rebounder.'
+      },
+      {
+        id: 'plr-zion-williamson',
+        name: 'Zion Williamson',
+        team: 'NOP',
+        position: 'PF',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; paired with Michael Porter Jr. on New Orleans’s forward line.',
+        availabilityWindow: 'Active • @ SAC Dec 14 (10:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '23.1' }
+        ],
+        playStyle: 'Explosive paint power scorer, downhill bully-driver & offensive rebounder.'
+      },
+      {
+        id: 'plr-alperen-sengun',
+        name: 'Alperen Şengün',
+        team: 'HOU',
+        position: 'C',
+        status: 'Active',
+        focus: 'Playmaking & Rebounding',
+        injuryNote: 'Active / In-game at CHI on Dec 14, 7:00 AM PHT.',
+        availabilityWindow: 'Active / In-Game • @ CHI Dec 14 (7:00 AM PHT)',
+        stats: [
+          { label: 'PPG', value: '22.6' },
+          { label: 'RPG', value: '9.1' },
+          { label: 'APG', value: '7.4' }
+        ],
+        playStyle: 'Low/high-post hub big, footwork scorer & passing big.'
+      },
+      {
+        id: 'plr-karl-anthony-towns',
+        name: 'Karl-Anthony Towns',
+        team: 'NYK',
+        position: 'C / PF',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; next game at HOU on Dec 15, 9:30 AM PHT.',
+        availabilityWindow: 'Active • Next @ HOU Dec 15 (9:30 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '13.2' }
+        ],
+        playStyle: 'Floor-spacing rebounding big, trailing 3PT shooter & glass cleaner.'
+      },
+      {
+        id: 'plr-domantas-sabonis',
+        name: 'Domantas Sabonis',
+        team: 'SAC',
+        position: 'C / PF',
+        status: 'Active',
+        focus: 'Scoring & Rebounding',
+        injuryNote: 'Active; scheduled vs NOP on Dec 14, 10:00 AM PHT.',
+        availabilityWindow: 'Active • vs NOP Dec 14 (10:00 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '13.1' }
+        ],
+        playStyle: 'DHO/screen-setting big, paint finisher & relentless rebounder.'
+      },
+      {
+        id: 'plr-josh-giddey',
+        name: 'Josh Giddey',
+        team: 'CHI',
+        position: 'PG / SG / SF',
+        status: 'Active',
+        focus: 'Playmaking & Rebounding',
+        injuryNote: 'Active / In-game vs HOU on Dec 14, 7:00 AM PHT.',
+        availabilityWindow: 'Active / In-Game • vs HOU Dec 14 (7:00 AM PHT)',
+        stats: [
+          { label: 'APG', value: '8.9' }
+        ],
+        playStyle: 'Tall ball-handler, pace pusher & cutter/rebounding guard.'
+      },
+      {
+        id: 'plr-trae-young',
+        name: 'Trae Young',
+        team: 'WAS',
+        position: 'PG',
+        status: 'Active',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'Active; next game at BOS on Dec 15, 8:30 AM PHT.',
+        availabilityWindow: 'Active • Next @ BOS Dec 15 (8:30 AM PHT)',
+        stats: [
+          { label: 'APG', value: '8.9' }
+        ],
+        playStyle: 'Deep-range PnR creator, floater specialist & high-volume playmaker.'
+      },
+      {
+        id: 'plr-anthony-edwards',
+        name: 'Anthony Edwards',
+        team: 'MIN',
+        position: 'SG / SF',
+        status: 'Out',
+        focus: 'Two-Way & Scoring',
+        injuryNote: 'OUT (Knee; out until at least Dec 21, 2026); next at UTA Dec 15, 10:00 AM PHT.',
+        availabilityWindow: 'OUT (Knee) • Est. Return Dec 21, 2026',
+        stats: [
+          { label: 'Status', value: 'OUT' },
+          { label: 'Return', value: 'Dec 21+' }
+        ],
+        playStyle: 'High-explosiveness shot-maker & two-way guard.'
+      },
+      {
+        id: 'plr-cade-cunningham',
+        name: 'Cade Cunningham',
+        team: 'DET',
+        position: 'PG / SG',
+        status: 'Out',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'OUT (Knee; out until at least Dec 27, 2026); next vs BKN Dec 15, 8:00 AM PHT.',
+        availabilityWindow: 'OUT (Knee) • Est. Return Dec 27, 2026',
+        stats: [
+          { label: 'Status', value: 'OUT' },
+          { label: 'Return', value: 'Dec 27+' }
+        ],
+        playStyle: 'High-usage jumbo playmaker & three-level scorer.'
+      },
+      {
+        id: 'plr-tyrese-haliburton',
+        name: 'Tyrese Haliburton',
+        team: 'IND',
+        position: 'PG / SG',
+        status: 'Out',
+        focus: 'Scoring & Playmaking',
+        injuryNote: 'OUT (Calf; out until at least Dec 16, 2026); next vs GSW Dec 17, 8:00 AM PHT.',
+        availabilityWindow: 'OUT (Calf) • Out Until At Least Dec 16, 2026',
+        stats: [
+          { label: 'Status', value: 'OUT' },
+          { label: 'Return', value: 'Dec 16+' }
+        ],
+        playStyle: 'High-assist transition floor general & pull-up/3PT creator.'
+      },
+      {
+        id: 'plr-jalen-johnson',
+        name: 'Jalen Johnson',
+        team: 'ATL',
+        position: 'PF / SF',
+        status: 'Questionable',
+        focus: 'Playmaking & Rebounding',
+        injuryNote: 'Game Time Decision / Ankle (updated Dec 13); next at PHO Dec 15, 10:00 AM PHT.',
+        availabilityWindow: 'GTD (Ankle) • Next @ PHO Dec 15 (10:00 AM PHT)',
+        stats: [
+          { label: 'RPG', value: '8.9' },
+          { label: 'APG', value: '6.2' }
+        ],
+        playStyle: 'Versatile point-forward, transition runner & rebounder.'
+      }
+    ];
+
+    const GAMES_DATA = [
+      // =====================================================================
+      // DECEMBER 14, 2026 (TODAY) — NBA (ALL VERIFIED GAMES IN PHT)
+      // =====================================================================
+      {
+        id: 'nba-20261214-bos-bkn',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '4:00 AM PHT',
+        statusBadge: 'Final • BOS 115–105 BKN',
+        awayTeam: 'Boston Celtics',
+        homeTeam: 'Brooklyn Nets',
+        awayProbLive: 68,
+        homeProbLive: 32,
+        awayProbPrior: 66,
+        homeProbPrior: 34,
+        injuries: [
+          { team: 'BOS', detail: 'Jayson Tatum active (26.3 PPG, 6.7 APG) — Paul George, Neemias Queta & Payton Pritchard OUT.' }
+        ],
+        strategy: 'With Paul George, Neemias Queta, and Payton Pritchard out, Jayson Tatum carried primary half-court creation and wing spacing in Boston’s 115–105 road win.',
+        statsEdge: 'Jayson Tatum (26.3 PPG, 6.7 APG) Usage Boost vs BKN Perimeter D',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points + Assists', line: 'Over 32.5 P+A', winProbLive: 73, winProbPrior: 70, tag: 'High Usage • PG/Pritchard OUT', note: '26.3 PPG + 6.7 APG baseline expanded with George & Pritchard out.' },
+          { rank: 2, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points', line: 'Over 25.5 PTS', winProbLive: 70, winProbPrior: 67, tag: '3-Level Wing Scorer', note: 'Primary pull-up and drive volume against Brooklyn wings.' },
+          { rank: 3, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 68, winProbPrior: 65, tag: 'Primary Initiator • 6.7 APG', note: 'Extra on-ball facilitation with Payton Pritchard out.' },
+          { rank: 4, playerOrTarget: 'Derrick White', team: 'BOS', propType: 'Points + Assists', line: 'Over 21.5 P+A', winProbLive: 66, winProbPrior: 63, tag: 'Backcourt Usage Bump', note: 'Absorbed secondary guard minutes in Pritchard’s absence.' },
+          { rank: 5, playerOrTarget: 'Jaylen Brown', team: 'BOS', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 65, winProbPrior: 63, tag: 'Downhill Wing Attack', note: 'High transition & midrange shot share.' },
+          { rank: 6, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 64, winProbPrior: 62, tag: 'Frontcourt Glass • Queta OUT', note: 'Extra defensive rebounding duty with Neemias Queta out.' },
+          { rank: 7, playerOrTarget: 'Cam Thomas', team: 'BKN', propType: 'Points', line: 'Over 21.5 PTS', winProbLive: 63, winProbPrior: 62, tag: 'Volume Pull-Up Guard', note: 'Primary half-court shot creator for Brooklyn.' },
+          { rank: 8, playerOrTarget: 'Nic Claxton', team: 'BKN', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 62, winProbPrior: 61, tag: 'Rim Anchor vs Small BOS', note: 'Favorable glass matchup with Queta sidelined.' },
+          { rank: 9, playerOrTarget: 'Derrick White', team: 'BOS', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 60, tag: 'Catch-and-Shoot Spacing', note: 'High perimeter attempt volume off Tatum kick-outs.' },
+          { rank: 10, playerOrTarget: 'Cam Johnson', team: 'BKN', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 60, winProbPrior: 59, tag: 'Floor-Spacing Wing', note: 'Corner and wing catch-and-shoot volume.' }
+        ]
+      },
+      {
+        id: 'nba-20261214-tor-okc',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '4:30 AM PHT',
+        statusBadge: 'Final • OKC 116–110 TOR',
+        awayTeam: 'Toronto Raptors',
+        homeTeam: 'Oklahoma City Thunder',
+        awayProbLive: 29,
+        homeProbLive: 71,
+        awayProbPrior: 31,
+        homeProbPrior: 69,
+        injuries: [
+          { team: 'OKC', detail: 'Shai Gilgeous-Alexander active (31.3 PPG) & Isaiah Hartenstein active (11.1 RPG).' },
+          { team: 'TOR', detail: 'Scottie Barnes active (29.0 PPG) & Immanuel Quickley active (7.4 APG).' }
+        ],
+        strategy: 'Shai Gilgeous-Alexander’s 31.3 PPG drive-and-midrange efficiency and Isaiah Hartenstein’s 11.1 RPG interior control powered OKC past Scottie Barnes (29.0 PPG) and Immanuel Quickley (7.4 APG).',
+        statsEdge: 'SGA (31.3 PPG) & Hartenstein (11.1 RPG) vs Barnes (29.0) & Quickley (7.4 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Shai Gilgeous-Alexander', team: 'OKC', propType: 'Points', line: 'Over 30.5 PTS', winProbLive: 74, winProbPrior: 72, tag: '31.3 PPG • Foul Magnet', note: 'Elite drive rate and free-throw floor against Toronto.’s perimeter.' },
+          { rank: 2, playerOrTarget: 'Isaiah Hartenstein', team: 'OKC', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 71, winProbPrior: 70, tag: '11.1 RPG • Paint Anchor', note: 'Dominant defensive & offensive glass presence.' },
+          { rank: 3, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points', line: 'Over 27.5 PTS', winProbLive: 69, winProbPrior: 67, tag: '29.0 PPG Point-Forward', note: 'High-usage downhill & post mismatch creation.' },
+          { rank: 4, playerOrTarget: 'Immanuel Quickley', team: 'TOR', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 67, winProbPrior: 66, tag: '7.4 APG • PnR Guard', note: 'Primary perimeter table-setter for Toronto.' },
+          { rank: 5, playerOrTarget: 'Shai Gilgeous-Alexander', team: 'OKC', propType: 'Points + Assists', line: 'Over 36.5 P+A', winProbLive: 66, winProbPrior: 65, tag: 'Heliocentric Closer', note: 'High late-game ball dominance in 116–110 win.' },
+          { rank: 6, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points + Rebounds + Assists', line: 'Over 39.5 PRA', winProbLive: 65, winProbPrior: 64, tag: 'All-Around Initiator', note: 'Multi-category workload across 36+ minutes.' },
+          { rank: 7, playerOrTarget: 'Jalen Williams', team: 'OKC', propType: 'Points + Rebounds', line: 'Over 24.5 P+R', winProbLive: 64, winProbPrior: 63, tag: 'Two-Way Wing Connector', note: 'Transition finishing and secondary PnR creation.' },
+          { rank: 8, playerOrTarget: 'Isaiah Hartenstein', team: 'OKC', propType: 'Points + Rebounds', line: 'Over 20.5 P+R', winProbLive: 63, winProbPrior: 62, tag: 'DHO Hub & Putbacks', note: 'High-percentage floater and offensive tip-in volume.' },
+          { rank: 9, playerOrTarget: 'RJ Barrett', team: 'TOR', propType: 'Points', line: 'Over 18.5 PTS', winProbLive: 61, winProbPrior: 60, tag: 'Downhill Slasher', note: 'Secondary rim pressure alongside Barnes.' },
+          { rank: 10, playerOrTarget: 'Shai Gilgeous-Alexander', team: 'OKC', propType: 'Steals + Blocks', line: 'Over 1.5 STL+BLK', winProbLive: 60, winProbPrior: 59, tag: 'Two-Way Disruptor', note: 'Active passing-lane steals and weak-side blocks.' }
+        ]
+      },
+      {
+        id: 'nba-20261214-ind-det',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '6:00 AM PHT',
+        statusBadge: 'Final • IND 122–108 DET',
+        awayTeam: 'Indiana Pacers',
+        homeTeam: 'Detroit Pistons',
+        awayProbLive: 62,
+        homeProbLive: 38,
+        awayProbPrior: 55,
+        homeProbPrior: 45,
+        injuries: [
+          { team: 'DET', detail: 'Cade Cunningham OUT (Knee; out until at least Dec 27, 2026).' },
+          { team: 'IND', detail: 'Tyrese Haliburton OUT (Calf; out until at least Dec 16, 2026).' }
+        ],
+        strategy: 'With Cade Cunningham (knee) and Tyrese Haliburton (calf) both sidelined, Pascal Siakam, Andrew Nembhard, and Jaden Ivey absorbed primary usage in Indiana’s 122–108 road win.',
+        statsEdge: 'Siakam & Nembhard Usage Surge vs DET Without Cade Cunningham',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Pascal Siakam', team: 'IND', propType: 'Points + Rebounds', line: 'Over 29.5 P+R', winProbLive: 72, winProbPrior: 67, tag: 'Primary Hub • Haliburton OUT', note: 'Focal point of Indiana’s half-court offense.' },
+          { rank: 2, playerOrTarget: 'Andrew Nembhard', team: 'IND', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 70, winProbPrior: 63, tag: 'Lead Ball-Handler • Haliburton OUT', note: 'Elevated point guard orchestration with Haliburton out.' },
+          { rank: 3, playerOrTarget: 'Jaden Ivey', team: 'DET', propType: 'Points + Assists', line: 'Over 24.5 P+A', winProbLive: 68, winProbPrior: 62, tag: 'Usage Spike • Cunningham OUT', note: 'Primary perimeter creator with Cunningham sidelined.' },
+          { rank: 4, playerOrTarget: 'Jalen Duren', team: 'DET', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 67, winProbPrior: 65, tag: 'Interior Glass Anchor', note: 'High rebounding share in uptempo 122–108 pace.' },
+          { rank: 5, playerOrTarget: 'Bennedict Mathurin', team: 'IND', propType: 'Points', line: 'Over 18.5 PTS', winProbLive: 66, winProbPrior: 62, tag: 'Transition & Foul Drawing', note: 'Extra wing shot attempts in fast-paced road win.' },
+          { rank: 6, playerOrTarget: 'Myles Turner', team: 'IND', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 64, winProbPrior: 62, tag: 'Pick-and-Pop Spacer', note: 'Perimeter 3PT volume and defensive rebounding.' },
+          { rank: 7, playerOrTarget: 'Tobias Harris', team: 'DET', propType: 'Points', line: 'Over 15.5 PTS', winProbLive: 63, winProbPrior: 60, tag: 'Secondary Midrange Wing', note: 'Expanded half-court touches without Cunningham.' },
+          { rank: 8, playerOrTarget: 'T.J. McConnell', team: 'IND', propType: 'Assists', line: 'Over 5.5 AST', winProbLive: 62, winProbPrior: 58, tag: 'Backup Pace Pusher', note: 'Extended second-unit playmaking minutes.' },
+          { rank: 9, playerOrTarget: 'Ausar Thompson', team: 'DET', propType: 'Rebounds + Steals', line: 'Over 7.5 R+S', winProbLive: 61, winProbPrior: 59, tag: 'High-Motor Wing Defender', note: 'Active transition rebounding and deflections.' },
+          { rank: 10, playerOrTarget: 'Pascal Siakam', team: 'IND', propType: 'Points', line: 'Over 21.5 PTS', winProbLive: 60, winProbPrior: 58, tag: 'Mismatch Post/Face-Up', note: 'Consistent interior and midrange scoring.' }
+        ]
+      },
+      {
+        id: 'nba-20261214-hou-chi',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '7:00 AM PHT',
+        statusBadge: 'Live • CHI vs HOU',
+        awayTeam: 'Houston Rockets',
+        homeTeam: 'Chicago Bulls',
+        awayProbLive: 59,
+        homeProbLive: 41,
+        awayProbPrior: 58,
+        homeProbPrior: 42,
+        injuries: [
+          { team: 'HOU', detail: 'Alperen Şengün active / in-game (22.6 PPG, 9.1 RPG, 7.4 APG).' },
+          { team: 'CHI', detail: 'Josh Giddey active / in-game (8.9 APG) — pushing pace and playmaking.' }
+        ],
+        strategy: 'Alperen Şengün’s 22.6 PPG / 9.1 RPG / 7.4 APG low-and-high-post hub playmaking anchors Houston against Josh Giddey’s 8.9 APG up-tempo transition attack in Chicago.',
+        statsEdge: 'Şengün (22.6/9.1/7.4) Post Hub vs Giddey (8.9 APG) Tempo',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Alperen Şengün', team: 'HOU', propType: 'Rebounds + Assists', line: 'Over 15.5 R+A', winProbLive: 73, winProbPrior: 71, tag: '9.1 RPG + 7.4 APG Hub', note: 'Elite passing and rebounding big combination.' },
+          { rank: 2, playerOrTarget: 'Josh Giddey', team: 'CHI', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 70, winProbPrior: 69, tag: '8.9 APG • Pace Pusher', note: 'High-possession primary playmaker for Chicago.' },
+          { rank: 3, playerOrTarget: 'Alperen Şengün', team: 'HOU', propType: 'Points', line: 'Over 21.5 PTS', winProbLive: 68, winProbPrior: 67, tag: '22.6 PPG • Post Footwork', note: 'Favorable interior scoring matchup in the paint.' },
+          { rank: 4, playerOrTarget: 'Josh Giddey', team: 'CHI', propType: 'Points + Rebounds + Assists', line: 'Over 27.5 PRA', winProbLive: 67, winProbPrior: 66, tag: 'Tall Guard Versatility', note: 'Consistent rebounding and assist floor.' },
+          { rank: 5, playerOrTarget: 'Alperen Şengün', team: 'HOU', propType: 'Points + Rebounds + Assists', line: 'Over 37.5 PRA', winProbLive: 66, winProbPrior: 65, tag: 'Triple-Double Threat', note: '39.1 combined PRA season average.' },
+          { rank: 6, playerOrTarget: 'Jalen Green', team: 'HOU', propType: 'Points', line: 'Over 20.5 PTS', winProbLive: 64, winProbPrior: 63, tag: 'Transition & Pull-Up Guard', note: 'High shot volume against up-tempo Bulls.' },
+          { rank: 7, playerOrTarget: 'Coby White', team: 'CHI', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 63, winProbPrior: 62, tag: 'Off-Ball Perimeter Spacer', note: 'High catch-and-shoot volume off Giddey feeds.' },
+          { rank: 8, playerOrTarget: 'Amen Thompson', team: 'HOU', propType: 'Rebounds + Steals', line: 'Over 8.5 R+S', winProbLive: 62, winProbPrior: 61, tag: 'Athletic Two-Way Cutter', note: 'Offensive glass crashes and passing-lane steals.' },
+          { rank: 9, playerOrTarget: 'Nikola Vučević', team: 'CHI', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 61, winProbPrior: 60, tag: 'Defensive Glass Cleaner', note: 'Heavy frontcourt minutes guarding Şengün.' },
+          { rank: 10, playerOrTarget: 'Fred VanVleet', team: 'HOU', propType: 'Assists', line: 'Over 5.5 AST', winProbLive: 60, winProbPrior: 59, tag: 'PnR Table-Setter', note: 'Secondary ball-handling and perimeter spacing.' }
+        ]
+      },
+      {
+        id: 'nba-20261214-lac-sas',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Live • SAS vs LAC',
+        awayTeam: 'Los Angeles Clippers',
+        homeTeam: 'San Antonio Spurs',
+        awayProbLive: 36,
+        homeProbLive: 64,
+        awayProbPrior: 38,
+        homeProbPrior: 62,
+        injuries: [
+          { team: 'SAS', detail: 'Victor Wembanyama active / in-game (31.6 PPG, 12.3 RPG).' },
+          { team: 'LAC', detail: 'Rui Hachimura active on LAC frontcourt; Bradley Beal OUT.' }
+        ],
+        strategy: 'Victor Wembanyama’s 31.6 PPG and 12.3 RPG two-way dominance anchors San Antonio at home, while Rui Hachimura absorbs extra frontcourt scoring touches for LAC with Bradley Beal out.',
+        statsEdge: 'Wembanyama (31.6 PPG, 12.3 RPG) vs LAC Without Bradley Beal',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Points + Rebounds', line: 'Over 42.5 P+R', winProbLive: 75, winProbPrior: 74, tag: '31.6 PPG + 12.3 RPG Unicorn', note: '43.9 combined P+R season baseline at home.' },
+          { rank: 2, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 72, winProbPrior: 71, tag: '12.3 RPG • Rim Protector', note: 'Dominant defensive rebound control in the paint.' },
+          { rank: 3, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Points', line: 'Over 30.5 PTS', winProbLive: 70, winProbPrior: 69, tag: '31.6 PPG • 3-Level Threat', note: 'Pick-and-pop threes, lobs, and trail finishes.' },
+          { rank: 4, playerOrTarget: 'Rui Hachimura', team: 'LAC', propType: 'Points', line: 'Over 15.5 PTS', winProbLive: 68, winProbPrior: 63, tag: 'Usage Bump • Bradley Beal OUT', note: 'Expanded midrange and corner 3PT shot volume with Beal out.' },
+          { rank: 5, playerOrTarget: 'De’Aaron Fox', team: 'SAS', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 66, winProbPrior: 65, tag: 'PnR Partner w/ Wemby', note: 'High assist conversion feeding Wembanyama rolls.' },
+          { rank: 6, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Blocks', line: 'Over 3.5 BLK', winProbLive: 65, winProbPrior: 64, tag: 'Elite Rim Deterrence', note: 'High paint contest rate against Clippers drives.' },
+          { rank: 7, playerOrTarget: 'James Harden', team: 'LAC', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 64, winProbPrior: 62, tag: 'Primary Creator • Beal OUT', note: 'Higher on-ball playmaking share without Beal.' },
+          { rank: 8, playerOrTarget: 'Ivica Zubac', team: 'LAC', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 63, winProbPrior: 62, tag: 'Physical Paint Center', note: 'Heavy interior minutes battling Wembanyama.' },
+          { rank: 9, playerOrTarget: 'Stephon Castle', team: 'SAS', propType: 'Points + Assists', line: 'Over 17.5 P+A', winProbLive: 61, winProbPrior: 60, tag: 'Two-Way Slasher Guard', note: 'Downhill cuts and transition playmaking.' },
+          { rank: 10, playerOrTarget: 'Rui Hachimura', team: 'LAC', propType: 'Points + Rebounds', line: 'Over 20.5 P+R', winProbLive: 60, winProbPrior: 57, tag: 'Forward Workload • Beal OUT', note: 'Steady 32+ minute role on LAC wing/forward line.' }
+        ]
+      },
+      {
+        id: 'nba-20261214-nop-sac',
+        sport: 'nba',
+        date: '2026-12-14',
+        league: 'NBA',
+        timePHT: '10:00 AM PHT',
+        statusBadge: 'Upcoming • 10:00 AM PHT',
+        awayTeam: 'New Orleans Pelicans',
+        homeTeam: 'Sacramento Kings',
+        awayProbLive: 46,
+        homeProbLive: 54,
+        awayProbPrior: 47,
+        homeProbPrior: 53,
+        injuries: [
+          { team: 'NOP', detail: 'Zion Williamson active (23.1 PPG) & Michael Porter Jr. active on wing.' },
+          { team: 'SAC', detail: 'Domantas Sabonis active (13.1 RPG) & Darius Acuff Jr. active (25.1 PPG, 6.9 APG); Keegan Murray OUT.' }
+        ],
+        strategy: 'With Keegan Murray out, Darius Acuff Jr. (25.1 PPG, 6.9 APG) and Domantas Sabonis (13.1 RPG) carry Sacramento’s offense against Zion Williamson (23.1 PPG) and Michael Porter Jr.',
+        statsEdge: 'Sabonis (13.1 RPG) & Acuff Jr. (25.1/6.9 - Keegan OUT) vs Zion & MPJ',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Domantas Sabonis', team: 'SAC', propType: 'Rebounds', line: 'Over 12.5 REB', winProbLive: 73, winProbPrior: 72, tag: '13.1 RPG • Glass Anchor', note: 'Dominant rebounding rate with Keegan Murray out.' },
+          { rank: 2, playerOrTarget: 'Darius Acuff Jr.', team: 'SAC', propType: 'Points + Assists', line: 'Over 30.5 P+A', winProbLive: 71, winProbPrior: 68, tag: '25.1/6.9 • Keegan Murray OUT', note: 'Expanded guard usage and PnR creation at home.' },
+          { rank: 3, playerOrTarget: 'Zion Williamson', team: 'NOP', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 69, winProbPrior: 68, tag: '23.1 PPG • Paint Bully', note: 'High paint conversion rate against Sacramento interior.' },
+          { rank: 4, playerOrTarget: 'Michael Porter Jr.', team: 'NOP', propType: 'Points + Rebounds', line: 'Over 23.5 P+R', winProbLive: 67, winProbPrior: 66, tag: 'Floor-Spacing Wing', note: 'Catch-and-shoot threes and weak-side rebounding.' },
+          { rank: 5, playerOrTarget: 'Darius Acuff Jr.', team: 'SAC', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 66, winProbPrior: 64, tag: '25.1 PPG • Lead Guard', note: 'Primary perimeter scoring option with Murray sidelined.' },
+          { rank: 6, playerOrTarget: 'Domantas Sabonis', team: 'SAC', propType: 'Rebounds + Assists', line: 'Over 19.5 R+A', winProbLive: 65, winProbPrior: 64, tag: 'DHO Hub & Rebounder', note: 'High-post handoff assists paired with 13.1 RPG.' },
+          { rank: 7, playerOrTarget: 'Zion Williamson', team: 'NOP', propType: 'Points + Rebounds', line: 'Over 28.5 P+R', winProbLive: 64, winProbPrior: 63, tag: 'Downhill Driver & O-Boards', note: 'Second-chance tip-ins and paint finishes.' },
+          { rank: 8, playerOrTarget: 'Michael Porter Jr.', team: 'NOP', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 63, winProbPrior: 62, tag: 'High-Release 3PT Shooter', note: 'Perimeter spacing off Zion drive-and-kicks.' },
+          { rank: 9, playerOrTarget: 'DeMar DeRozan', team: 'SAC', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 61, winProbPrior: 60, tag: 'Midrange Closer', note: 'Half-court isolation scoring with Keegan Murray out.' },
+          { rank: 10, playerOrTarget: 'Darius Acuff Jr.', team: 'SAC', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 60, winProbPrior: 59, tag: '6.9 APG • PnR Distributor', note: 'Consistent two-man actions with Sabonis.' }
+        ]
+      },
+
+      // =====================================================================
+      // DECEMBER 15, 2026 (DAY +1) — NBA (ALL 11 VERIFIED GAMES IN PHT)
+      // =====================================================================
+      {
+        id: 'nba-20261215-tor-cha',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Toronto Raptors',
+        homeTeam: 'Charlotte Hornets',
+        awayProbLive: 58,
+        homeProbLive: 42,
+        awayProbPrior: 58,
+        homeProbPrior: 42,
+        injuries: [
+          { team: 'TOR', detail: 'Scottie Barnes active (29.0 PPG) & Immanuel Quickley active (7.4 APG).' },
+          { team: 'CHA', detail: 'LaMelo Ball & Brandon Miller active on home perimeter.' }
+        ],
+        strategy: 'Scottie Barnes (29.0 PPG) and Immanuel Quickley (7.4 APG) attack Charlotte’s perimeter containment in an up-tempo Eastern Conference clash.',
+        statsEdge: 'Scottie Barnes (29.0 PPG) & Quickley (7.4 APG) vs CHA Perimeter',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points', line: 'Over 27.5 PTS', winProbLive: 72, winProbPrior: 72, tag: '29.0 PPG • Point-Forward', note: 'Favorable downhill matchup against Charlotte wings.' },
+          { rank: 2, playerOrTarget: 'Immanuel Quickley', team: 'TOR', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 69, winProbPrior: 69, tag: '7.4 APG • PnR Distributor', note: 'Elevated pace boosts assist opportunities.' },
+          { rank: 3, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points + Rebounds + Assists', line: 'Over 40.5 PRA', winProbLive: 68, winProbPrior: 68, tag: 'All-Around Initiator', note: 'High-usage multi-category workload.' },
+          { rank: 4, playerOrTarget: 'LaMelo Ball', team: 'CHA', propType: 'Assists', line: 'Over 7.5 AST', winProbLive: 66, winProbPrior: 66, tag: 'Up-Tempo Floor General', note: 'Primary transition and PnR creator for Charlotte.' },
+          { rank: 5, playerOrTarget: 'Brandon Miller', team: 'CHA', propType: 'Points', line: 'Over 20.5 PTS', winProbLive: 65, winProbPrior: 65, tag: '3-Level Wing Scorer', note: 'High perimeter and pull-up volume at home.' },
+          { rank: 6, playerOrTarget: 'Jakob Poeltl', team: 'TOR', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 64, winProbPrior: 64, tag: 'Paint Screen & Glass Big', note: 'Strong interior rebounding edge.' },
+          { rank: 7, playerOrTarget: 'RJ Barrett', team: 'TOR', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 63, winProbPrior: 63, tag: 'Transition Slasher', note: 'Consistent rim drives in fast-paced game.' },
+          { rank: 8, playerOrTarget: 'Miles Bridges', team: 'CHA', propType: 'Points + Rebounds', line: 'Over 23.5 P+R', winProbLive: 62, winProbPrior: 62, tag: 'Athletic Forward Finisher', note: 'Transition lob target and weak-side rebounder.' },
+          { rank: 9, playerOrTarget: 'Immanuel Quickley', team: 'TOR', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Pull-Up 3PT Threat', note: 'High perimeter attempt rate off screens.' },
+          { rank: 10, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Steals + Blocks', line: 'Over 1.5 STL+BLK', winProbLive: 60, winProbPrior: 60, tag: 'Switchable Wing Defender', note: 'Active weak-side rim protection and deflections.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-bkn-det',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Brooklyn Nets',
+        homeTeam: 'Detroit Pistons',
+        awayProbLive: 52,
+        homeProbLive: 48,
+        awayProbPrior: 47,
+        homeProbPrior: 53,
+        injuries: [
+          { team: 'DET', detail: 'Cade Cunningham OUT (Knee; out until at least Dec 27, 2026).' },
+          { team: 'BKN', detail: 'Cam Thomas & Nic Claxton active on road rotation.' }
+        ],
+        strategy: 'Without Cade Cunningham’s primary jumbo playmaking, Detroit leans on Jaden Ivey and Jalen Duren against Brooklyn’s perimeter shot-making.',
+        statsEdge: 'DET Creation Void (Cade Cunningham OUT) vs BKN Perimeter',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Jaden Ivey', team: 'DET', propType: 'Points + Assists', line: 'Over 24.5 P+A', winProbLive: 71, winProbPrior: 64, tag: 'Usage Spike • Cunningham OUT', note: 'Primary guard initiator with Cunningham sidelined.' },
+          { rank: 2, playerOrTarget: 'Cam Thomas', team: 'BKN', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 69, winProbPrior: 68, tag: 'Primary Pull-Up Scorer', note: 'Lead perimeter scorer for Brooklyn.' },
+          { rank: 3, playerOrTarget: 'Jalen Duren', team: 'DET', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 68, winProbPrior: 66, tag: 'Interior Glass Anchor', note: 'Dominant paint rebounding role.' },
+          { rank: 4, playerOrTarget: 'Nic Claxton', team: 'BKN', propType: 'Rebounds + Blocks', line: 'Over 10.5 R+B', winProbLive: 66, winProbPrior: 65, tag: 'Rim-Protecting Switch Big', note: 'High defensive glass and block rate.' },
+          { rank: 5, playerOrTarget: 'Dennis Schröder', team: 'BKN', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 65, winProbPrior: 64, tag: 'PnR Table-Setter', note: 'Orchestrates half-court sets with Claxton.' },
+          { rank: 6, playerOrTarget: 'Tobias Harris', team: 'DET', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 64, winProbPrior: 61, tag: 'Veteran Wing • Cunningham OUT', note: 'Increased half-court isolation touches.' },
+          { rank: 7, playerOrTarget: 'Cam Johnson', team: 'BKN', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 63, winProbPrior: 62, tag: 'Floor-Spacing Wing', note: 'Catch-and-shoot perimeter volume.' },
+          { rank: 8, playerOrTarget: 'Jaden Ivey', team: 'DET', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 62, winProbPrior: 58, tag: 'Downhill Guard • Cunningham OUT', note: 'High drive and free-throw volume.' },
+          { rank: 9, playerOrTarget: 'Ausar Thompson', team: 'DET', propType: 'Rebounds', line: 'Over 6.5 REB', winProbLive: 61, winProbPrior: 60, tag: 'High-Motor Wing', note: 'Active offensive and defensive glass crashes.' },
+          { rank: 10, playerOrTarget: 'Dorian Finney-Smith', team: 'BKN', propType: 'Three-Pointers Made', line: 'Over 1.5 3PM', winProbLive: 60, winProbPrior: 59, tag: '3-and-D Corner Spacer', note: 'Consistent corner three-point looks.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-phi-orl',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Philadelphia 76ers',
+        homeTeam: 'Orlando Magic',
+        awayProbLive: 49,
+        homeProbLive: 51,
+        awayProbPrior: 49,
+        homeProbPrior: 51,
+        injuries: [
+          { team: 'PHI', detail: 'Tyrese Maxey active (24.6 PPG) & Joel Embiid active (9.1 RPG).' },
+          { team: 'ORL', detail: 'Franz Wagner active (24.7 PPG, 7.7 APG) & Desmond Bane active on wing.' }
+        ],
+        strategy: 'Franz Wagner (24.7 PPG, 7.7 APG) and Desmond Bane square off against Tyrese Maxey (24.6 PPG) and Joel Embiid (9.1 RPG) in a physical Eastern Conference clash.',
+        statsEdge: 'Wagner (24.7/7.7) & Bane vs Maxey (24.6 PPG) & Embiid (9.1 RPG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Franz Wagner', team: 'ORL', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 72, winProbPrior: 72, tag: '24.7 PPG + 7.7 APG Wing', note: 'Size-mismatch playmaker leading Orlando’s offense.' },
+          { rank: 2, playerOrTarget: 'Tyrese Maxey', team: 'PHI', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 70, winProbPrior: 70, tag: '24.6 PPG • Transition Guard', note: 'High-speed pull-up and rim attack volume.' },
+          { rank: 3, playerOrTarget: 'Joel Embiid', team: 'PHI', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 69, winProbPrior: 69, tag: '9.1 RPG • Interior Anchor', note: 'Strong defensive glass presence against Orlando frontcourt.' },
+          { rank: 4, playerOrTarget: 'Desmond Bane', team: 'ORL', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 67, winProbPrior: 67, tag: 'Perimeter & Closeout Scorer', note: 'High catch-and-shoot and secondary drive volume.' },
+          { rank: 5, playerOrTarget: 'Franz Wagner', team: 'ORL', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 66, winProbPrior: 66, tag: '7.7 APG • Half-Court Hub', note: 'Consistent kick-out passes to Bane and perimeter shooters.' },
+          { rank: 6, playerOrTarget: 'Joel Embiid', team: 'PHI', propType: 'Points + Rebounds', line: 'Over 32.5 P+R', winProbLive: 65, winProbPrior: 65, tag: 'Face-Up & Foul Magnet', note: 'High free-throw and midrange scoring floor.' },
+          { rank: 7, playerOrTarget: 'Desmond Bane', team: 'ORL', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 64, winProbPrior: 64, tag: 'High-Volume 3PT Wing', note: 'Off-screen and spot-up shooting volume.' },
+          { rank: 8, playerOrTarget: 'Tyrese Maxey', team: 'PHI', propType: 'Points + Assists', line: 'Over 29.5 P+A', winProbLive: 63, winProbPrior: 63, tag: 'Two-Man Game w/ Embiid', note: 'DHO synergy with Embiid creates open looks.' },
+          { rank: 9, playerOrTarget: 'Jalen Suggs', team: 'ORL', propType: 'Steals + Blocks', line: 'Over 1.5 STL+BLK', winProbLive: 62, winProbPrior: 62, tag: 'Point-of-Attack Stopper', note: 'Aggressive on-ball perimeter pressure.' },
+          { rank: 10, playerOrTarget: 'Kelly Oubre Jr.', team: 'PHI', propType: 'Points', line: 'Over 13.5 PTS', winProbLive: 60, winProbPrior: 60, tag: 'Transition Cutter', note: 'Opportunistic wing finishes off Maxey/Embiid gravity.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-was-bos',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '8:30 AM PHT',
+        statusBadge: 'Scheduled • 8:30 AM PHT',
+        awayTeam: 'Washington Wizards',
+        homeTeam: 'Boston Celtics',
+        awayProbLive: 31,
+        homeProbLive: 69,
+        awayProbPrior: 31,
+        homeProbPrior: 69,
+        injuries: [
+          { team: 'WAS', detail: 'Anthony Davis active (24.5 PPG, 10.8 RPG) & Trae Young active (8.9 APG).' },
+          { team: 'BOS', detail: 'Jayson Tatum active (26.3 PPG, 6.7 APG) — Paul George, Neemias Queta & Payton Pritchard OUT.' }
+        ],
+        strategy: 'Trae Young (8.9 APG) and Anthony Davis (24.5 PPG, 10.8 RPG) test Boston’s frontcourt depth with Neemias Queta out, while Jayson Tatum (26.3 PPG, 6.7 APG) leads Boston without Paul George and Payton Pritchard.',
+        statsEdge: 'Tatum (26.3/6.7 - PG/Queta/Pritchard OUT) vs AD (24.5/10.8) & Trae (8.9 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points + Assists', line: 'Over 32.5 P+A', winProbLive: 74, winProbPrior: 71, tag: '26.3/6.7 • PG/Pritchard OUT', note: 'Primary initiator and scoring engine at TD Garden.' },
+          { rank: 2, playerOrTarget: 'Anthony Davis', team: 'WAS', propType: 'Points + Rebounds', line: 'Over 34.5 P+R', winProbLive: 72, winProbPrior: 70, tag: '24.5/10.8 • Queta OUT', note: 'Major interior size advantage with Neemias Queta out.' },
+          { rank: 3, playerOrTarget: 'Trae Young', team: 'WAS', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 70, winProbPrior: 70, tag: '8.9 APG • PnR Maestro', note: 'High lob and pocket-pass efficiency with Anthony Davis.' },
+          { rank: 4, playerOrTarget: 'Anthony Davis', team: 'WAS', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 68, winProbPrior: 66, tag: '10.8 RPG • Paint Dominance', note: 'Favorable glass matchup against Boston’s depleted center rotation.' },
+          { rank: 5, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points', line: 'Over 25.5 PTS', winProbLive: 67, winProbPrior: 65, tag: '26.3 PPG • 3-Level Wing', note: 'High shot volume against Washington’s perimeter defense.' },
+          { rank: 6, playerOrTarget: 'Derrick White', team: 'BOS', propType: 'Points + Assists', line: 'Over 21.5 P+A', winProbLive: 66, winProbPrior: 63, tag: 'Guard Usage • Pritchard OUT', note: 'Extended backcourt creation and defensive minutes.' },
+          { rank: 7, playerOrTarget: 'Jaylen Brown', team: 'BOS', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 65, winProbPrior: 63, tag: 'Transition & Midrange Wing', note: 'Attacking closeouts in high-scoring home environment.' },
+          { rank: 8, playerOrTarget: 'Trae Young', team: 'WAS', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 64, winProbPrior: 64, tag: 'High-Usage PnR Guard', note: 'Floater and deep 3PT threat paired with AD rolls.' },
+          { rank: 9, playerOrTarget: 'Al Horford', team: 'BOS', propType: 'Rebounds + Assists', line: 'Over 9.5 R+A', winProbLive: 62, winProbPrior: 59, tag: 'Frontcourt Minutes • Queta OUT', note: 'Increased starting center workload guarding AD.' },
+          { rank: 10, playerOrTarget: 'Alex Sarr', team: 'WAS', propType: 'Rebounds + Blocks', line: 'Over 8.5 R+B', winProbLive: 61, winProbPrior: 61, tag: 'Weak-Side Rim Protector', note: 'Complementary frontcourt length next to Anthony Davis.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-gsw-mem',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '9:00 AM PHT',
+        statusBadge: 'Scheduled • 9:00 AM PHT',
+        awayTeam: 'Golden State Warriors',
+        homeTeam: 'Memphis Grizzlies',
+        awayProbLive: 53,
+        homeProbLive: 47,
+        awayProbPrior: 53,
+        homeProbPrior: 47,
+        injuries: [
+          { team: 'GSW', detail: 'Stephen Curry & Draymond Green active on road motion offense.' },
+          { team: 'MEM', detail: 'Ja Morant & Jaren Jackson Jr. active in Memphis.' }
+        ],
+        strategy: 'Golden State’s off-ball motion and perimeter shooting balance against Memphis’s downhill paint attacks led by Ja Morant and Jaren Jackson Jr.',
+        statsEdge: 'GSW Perimeter Motion vs MEM Paint & Transition Pace',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Stephen Curry', team: 'GSW', propType: 'Three-Pointers Made', line: 'Over 4.5 3PM', winProbLive: 71, winProbPrior: 71, tag: 'Relentless Off-Ball Motion', note: 'High perimeter attempt volume in fast-paced clash.' },
+          { rank: 2, playerOrTarget: 'Ja Morant', team: 'MEM', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 69, winProbPrior: 69, tag: 'Downhill Rim & Kick-Out', note: 'Explosive transition and paint creation at home.' },
+          { rank: 3, playerOrTarget: 'Stephen Curry', team: 'GSW', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 68, winProbPrior: 68, tag: '3-Level Perimeter Engine', note: 'Primary scoring focal point for Golden State.' },
+          { rank: 4, playerOrTarget: 'Jaren Jackson Jr.', team: 'MEM', propType: 'Points + Rebounds', line: 'Over 26.5 P+R', winProbLive: 66, winProbPrior: 66, tag: 'Interior Mismatch Big', note: 'Size advantage in the paint against smaller GSW lineups.' },
+          { rank: 5, playerOrTarget: 'Draymond Green', team: 'GSW', propType: 'Rebounds + Assists', line: 'Over 12.5 R+A', winProbLive: 65, winProbPrior: 65, tag: 'High-Post Split Hub', note: 'Facilitates Curry off-ball screens and anchors glass.' },
+          { rank: 6, playerOrTarget: 'Ja Morant', team: 'MEM', propType: 'Assists', line: 'Over 7.5 AST', winProbLive: 64, winProbPrior: 64, tag: 'Drive-and-Kick Creator', note: 'High assist conversion to corner shooters and JJJ.' },
+          { rank: 7, playerOrTarget: 'Jonathan Kuminga', team: 'GSW', propType: 'Points', line: 'Over 16.5 PTS', winProbLive: 63, winProbPrior: 63, tag: 'Athletic Rim Slasher', note: 'Transition finishes and free-throw pressure.' },
+          { rank: 8, playerOrTarget: 'Zach Edey', team: 'MEM', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 62, winProbPrior: 62, tag: 'Offensive Glass Tower', note: 'Major size edge on offensive rebounds.' },
+          { rank: 9, playerOrTarget: 'Buddy Hield', team: 'GSW', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Catch-and-Shoot Spacer', note: 'Benefits from defensive attention on Curry.' },
+          { rank: 10, playerOrTarget: 'Jaren Jackson Jr.', team: 'MEM', propType: 'Blocks', line: 'Over 1.5 BLK', winProbLive: 60, winProbPrior: 60, tag: 'Weak-Side Shot Blocker', note: 'High rim contest rate against Warriors cutters.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-mia-dal',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '9:00 AM PHT',
+        statusBadge: 'Scheduled • 9:00 AM PHT',
+        awayTeam: 'Miami Heat',
+        homeTeam: 'Dallas Mavericks',
+        awayProbLive: 51,
+        homeProbLive: 49,
+        awayProbPrior: 57,
+        homeProbPrior: 43,
+        injuries: [
+          { team: 'MIA', detail: 'Giannis Antetokounmpo QUESTIONABLE (Left toe soreness; 27.9 PPG, 12.6 RPG); Davion Mitchell active (8.6 APG).' },
+          { team: 'DAL', detail: 'Cooper Flagg active (25.2 PPG, 7.0 APG) — Kyrie Irving DOUBTFUL & Dereck Lively II OUT.' }
+        ],
+        strategy: 'Cooper Flagg (25.2 PPG, 7.0 APG) takes over primary creation for Dallas with Kyrie Irving (Doubtful) and Dereck Lively II (OUT), while Miami pairs Davion Mitchell (8.6 APG) with Giannis Antetokounmpo (27.9 PPG, 12.6 RPG - Questionable).',
+        statsEdge: 'Flagg (25.2/7.0 - Kyrie D / Lively OUT) vs Giannis (27.9/12.6) & Davion (8.6 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 74, winProbPrior: 69, tag: '25.2/7.0 • Kyrie Doubtful', note: 'Primary point-forward initiator with Kyrie Irving doubtful.' },
+          { rank: 2, playerOrTarget: 'Davion Mitchell', team: 'MIA', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 71, winProbPrior: 69, tag: '8.6 APG • Lead Table-Setter', note: 'High assist volume orchestrating Miami’s half-court and transition.' },
+          { rank: 3, playerOrTarget: 'Giannis Antetokounmpo', team: 'MIA', propType: 'Points + Rebounds', line: 'Over 39.5 P+R', winProbLive: 69, winProbPrior: 73, tag: '27.9/12.6 • Lively OUT', note: 'Dominant paint mismatch with Dereck Lively II ruled out.' },
+          { rank: 4, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 68, winProbPrior: 65, tag: '25.2 PPG • Primary Scorer', note: 'Expanded shot volume in Dallas’s half-court sets.' },
+          { rank: 5, playerOrTarget: 'Giannis Antetokounmpo', team: 'MIA', propType: 'Rebounds', line: 'Over 12.5 REB', winProbLive: 67, winProbPrior: 70, tag: '12.6 RPG • Lively OUT', note: 'Major glass edge against depleted Dallas center rotation.' },
+          { rank: 6, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 66, winProbPrior: 63, tag: '7.0 APG • Point-Forward', note: 'Runs primary PnR and drive-and-kick actions.' },
+          { rank: 7, playerOrTarget: 'Bam Adebayo', team: 'MIA', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 65, winProbPrior: 64, tag: 'Paint Anchor • Lively OUT', note: 'Strong interior rebounding presence.' },
+          { rank: 8, playerOrTarget: 'Tyler Herro', team: 'MIA', propType: 'Points', line: 'Over 20.5 PTS', winProbLive: 64, winProbPrior: 62, tag: 'Perimeter Pull-Up Guard', note: 'Extra perimeter scoring insurance alongside Giannis.' },
+          { rank: 9, playerOrTarget: 'P.J. Washington', team: 'DAL', propType: 'Points + Rebounds', line: 'Over 19.5 P+R', winProbLive: 62, winProbPrior: 59, tag: 'Small-Ball 5 • Lively OUT', note: 'Expanded frontcourt minutes with Lively sidelined.' },
+          { rank: 10, playerOrTarget: 'Klay Thompson', team: 'DAL', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 59, tag: 'Floor-Spacing Wing', note: 'Catch-and-shoot volume off Cooper Flagg kick-outs.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-mia-chi',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '9:00 AM PHT',
+        statusBadge: 'Scheduled • 9:00 AM PHT',
+        awayTeam: 'Miami Heat',
+        homeTeam: 'Chicago Bulls',
+        awayProbLive: 55,
+        homeProbLive: 45,
+        awayProbPrior: 59,
+        homeProbPrior: 41,
+        injuries: [
+          { team: 'MIA', detail: 'Giannis Antetokounmpo QUESTIONABLE (Left toe soreness; 27.9 PPG, 12.6 RPG); Davion Mitchell active (8.6 APG).' },
+          { team: 'CHI', detail: 'Josh Giddey active (8.9 APG) — primary pace and playmaking guard.' }
+        ],
+        strategy: 'Davion Mitchell (8.6 APG) and Miami’s interior physicality meet Josh Giddey’s 8.9 APG pace-pushing facilitation in Chicago.',
+        statsEdge: 'Davion Mitchell (8.6 APG) & MIA Paint vs Josh Giddey (8.9 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Josh Giddey', team: 'CHI', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 71, winProbPrior: 71, tag: '8.9 APG • Pace Facilitator', note: 'High-possession passing volume at United Center.' },
+          { rank: 2, playerOrTarget: 'Davion Mitchell', team: 'MIA', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 69, winProbPrior: 68, tag: '8.6 APG • PnR Guard', note: 'Sustained playmaking rate against Chicago’s up-tempo defense.' },
+          { rank: 3, playerOrTarget: 'Bam Adebayo', team: 'MIA', propType: 'Points + Rebounds', line: 'Over 27.5 P+R', winProbLive: 67, winProbPrior: 65, tag: 'Interior Hub & Glass', note: 'High paint touch volume in central slate.' },
+          { rank: 4, playerOrTarget: 'Josh Giddey', team: 'CHI', propType: 'Rebounds + Assists', line: 'Over 15.5 R+A', winProbLive: 66, winProbPrior: 66, tag: 'Tall Guard Rebounder', note: 'Strong defensive glass and outlet passing.' },
+          { rank: 5, playerOrTarget: 'Tyler Herro', team: 'MIA', propType: 'Points', line: 'Over 21.5 PTS', winProbLive: 65, winProbPrior: 63, tag: 'Primary Perimeter Scorer', note: 'High pull-up and DHO shot volume.' },
+          { rank: 6, playerOrTarget: 'Coby White', team: 'CHI', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 64, winProbPrior: 64, tag: 'Transition & 3PT Guard', note: 'Primary perimeter scoring threat for Chicago.' },
+          { rank: 7, playerOrTarget: 'Nikola Vučević', team: 'CHI', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 63, winProbPrior: 63, tag: 'Defensive Glass Anchor', note: 'Consistent double-digit rebounding pace.' },
+          { rank: 8, playerOrTarget: 'Jaime Jaquez Jr.', team: 'MIA', propType: 'Points + Rebounds', line: 'Over 17.5 P+R', winProbLive: 62, winProbPrior: 60, tag: 'Post-Up & Cutter Wing', note: 'Extra wing minutes and paint cuts.' },
+          { rank: 9, playerOrTarget: 'Coby White', team: 'CHI', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Perimeter Volume', note: 'High three-point attempt rate off Giddey feeds.' },
+          { rank: 10, playerOrTarget: 'Davion Mitchell', team: 'MIA', propType: 'Steals', line: 'Over 1.5 STL', winProbLive: 60, winProbPrior: 60, tag: 'On-Ball Perimeter Stopper', note: 'Heavy ball-pressure assignments in the backcourt.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-nyk-hou',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '9:30 AM PHT',
+        statusBadge: 'Scheduled • 9:30 AM PHT',
+        awayTeam: 'New York Knicks',
+        homeTeam: 'Houston Rockets',
+        awayProbLive: 52,
+        homeProbLive: 48,
+        awayProbPrior: 52,
+        homeProbPrior: 48,
+        injuries: [
+          { team: 'NYK', detail: 'Jalen Brunson active (25.6 PPG) & Karl-Anthony Towns active (13.2 RPG).' },
+          { team: 'HOU', detail: 'Alperen Şengün active (22.6 PPG, 9.1 RPG, 7.4 APG).' }
+        ],
+        strategy: 'Karl-Anthony Towns’s 13.2 RPG glass control and Jalen Brunson’s 25.6 PPG midrange mastery clash with Alperen Şengün’s 22.6/9.1/7.4 post-hub offense in Houston.',
+        statsEdge: 'KAT (13.2 RPG) & Brunson (25.6 PPG) vs Şengün (22.6/9.1/7.4)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Karl-Anthony Towns', team: 'NYK', propType: 'Rebounds', line: 'Over 12.5 REB', winProbLive: 73, winProbPrior: 73, tag: '13.2 RPG • League Glass Leader', note: 'Dominant defensive and offensive rebounding rate.' },
+          { rank: 2, playerOrTarget: 'Jalen Brunson', team: 'NYK', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 71, winProbPrior: 71, tag: '25.6 PPG • Midrange Maestro', note: 'High half-court usage and free-throw conversion.' },
+          { rank: 3, playerOrTarget: 'Alperen Şengün', team: 'HOU', propType: 'Points + Rebounds + Assists', line: 'Over 38.5 PRA', winProbLive: 69, winProbPrior: 69, tag: '22.6/9.1/7.4 Hub', note: '39.1 combined PRA season average at home.' },
+          { rank: 4, playerOrTarget: 'Alperen Şengün', team: 'HOU', propType: 'Rebounds + Assists', line: 'Over 15.5 R+A', winProbLive: 67, winProbPrior: 67, tag: 'High-Post Facilitator', note: '9.1 RPG + 7.4 APG combination.' },
+          { rank: 5, playerOrTarget: 'Jalen Brunson', team: 'NYK', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 66, winProbPrior: 66, tag: 'PnR Orchestrator w/ KAT', note: 'Two-man pick-and-pop synergy with Towns.' },
+          { rank: 6, playerOrTarget: 'Karl-Anthony Towns', team: 'NYK', propType: 'Points + Rebounds', line: 'Over 34.5 P+R', winProbLive: 65, winProbPrior: 65, tag: 'Stretch-5 Double-Double', note: 'Trailing threes and interior putbacks.' },
+          { rank: 7, playerOrTarget: 'Jalen Green', team: 'HOU', propType: 'Points', line: 'Over 20.5 PTS', winProbLive: 64, winProbPrior: 64, tag: 'Transition & Pull-Up Guard', note: 'Primary perimeter scoring threat for Houston.' },
+          { rank: 8, playerOrTarget: 'Mikal Bridges', team: 'NYK', propType: 'Points', line: 'Over 16.5 PTS', winProbLive: 63, winProbPrior: 63, tag: 'Corner 3PT & Cutter Wing', note: 'High-efficiency off-ball movement.' },
+          { rank: 9, playerOrTarget: 'Josh Hart', team: 'NYK', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 62, winProbPrior: 62, tag: 'Hustle Wing Rebounder', note: 'Relentless transition rebounding across 38+ minutes.' },
+          { rank: 10, playerOrTarget: 'Amen Thompson', team: 'HOU', propType: 'Rebounds + Steals', line: 'Over 8.5 R+S', winProbLive: 60, winProbPrior: 60, tag: 'Two-Way Athletic Wing', note: 'Active defensive deflections and offensive boards.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-atl-pho',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '10:00 AM PHT',
+        statusBadge: 'Scheduled • 10:00 AM PHT',
+        awayTeam: 'Atlanta Hawks',
+        homeTeam: 'Phoenix Suns',
+        awayProbLive: 44,
+        homeProbLive: 56,
+        awayProbPrior: 48,
+        homeProbPrior: 52,
+        injuries: [
+          { team: 'ATL', detail: 'Jalen Johnson GAME TIME DECISION / Ankle (updated Dec 13; 8.9 RPG, 6.2 APG).' },
+          { team: 'PHO', detail: 'Devin Booker active (24.5 PPG) — midrange & PnR scorer.' }
+        ],
+        strategy: 'Devin Booker’s 24.5 PPG pull-up and pick-and-roll scoring anchors Phoenix at home while Atlanta monitors Jalen Johnson’s ankle GTD status (8.9 RPG, 6.2 APG).',
+        statsEdge: 'Devin Booker (24.5 PPG) vs Jalen Johnson (8.9 RPG, 6.2 APG - GTD)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Devin Booker', team: 'PHO', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 72, winProbPrior: 71, tag: '24.5 PPG • Midrange/PnR', note: 'High pull-up and free-throw volume at home.' },
+          { rank: 2, playerOrTarget: 'Devin Booker', team: 'PHO', propType: 'Points + Assists', line: 'Over 30.5 P+A', winProbLive: 69, winProbPrior: 68, tag: 'Primary Backcourt Hub', note: 'Consistent PnR distribution alongside scoring.' },
+          { rank: 3, playerOrTarget: 'Jalen Johnson', team: 'ATL', propType: 'Rebounds + Assists', line: 'Over 14.5 R+A', winProbLive: 67, winProbPrior: 70, tag: '8.9/6.2 • Ankle GTD', note: '15.1 combined R+A baseline if cleared to play.' },
+          { rank: 4, playerOrTarget: 'Kevin Durant', team: 'PHO', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 66, winProbPrior: 65, tag: '3-Level Isolation Wing', note: 'High-efficiency midrange and perimeter looks.' },
+          { rank: 5, playerOrTarget: 'Dyson Daniels', team: 'ATL', propType: 'Steals + Rebounds', line: 'Over 7.5 S+R', winProbLive: 65, winProbPrior: 63, tag: 'Two-Way Wing • JJ GTD', note: 'Extra perimeter and glass duty if Jalen Johnson is limited.' },
+          { rank: 6, playerOrTarget: 'Onyeka Okongwu', team: 'ATL', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 64, winProbPrior: 62, tag: 'Paint Glass • JJ GTD', note: 'Higher defensive rebounding share.' },
+          { rank: 7, playerOrTarget: 'Zaccharie Risacher', team: 'ATL', propType: 'Points', line: 'Over 13.5 PTS', winProbLive: 63, winProbPrior: 60, tag: 'Forward Usage • JJ GTD', note: 'Expanded wing shot volume with Johnson questionable.' },
+          { rank: 8, playerOrTarget: 'Bradley Beal / Grayson Allen', team: 'PHO', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 62, winProbPrior: 62, tag: 'Corner & Wing Spacer', note: 'Open perimeter catch-and-shoot volume.' },
+          { rank: 9, playerOrTarget: 'Jusuf Nurkić', team: 'PHO', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 61, winProbPrior: 61, tag: 'Screen & Glass Center', note: 'Physical interior rebounding presence.' },
+          { rank: 10, playerOrTarget: 'Devin Booker', team: 'PHO', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 60, winProbPrior: 60, tag: 'Off-Screen 3PT Volume', note: 'High perimeter attempt volume at Footprint Center.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-min-uta',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '10:00 AM PHT',
+        statusBadge: 'Scheduled • 10:00 AM PHT',
+        awayTeam: 'Minnesota Timberwolves',
+        homeTeam: 'Utah Jazz',
+        awayProbLive: 46,
+        homeProbLive: 54,
+        awayProbPrior: 55,
+        homeProbPrior: 45,
+        injuries: [
+          { team: 'MIN', detail: 'Anthony Edwards OUT (Knee; out until at least Dec 21, 2026).' },
+          { team: 'UTA', detail: 'Lauri Markkanen & Keyonte George active at home.' }
+        ],
+        strategy: 'With Anthony Edwards OUT (knee) until at least Dec 21, Julius Randle and Naz Reid absorb extra scoring load for Minnesota against Lauri Markkanen and Keyonte George in Utah.',
+        statsEdge: 'MIN Without Anthony Edwards (Knee - OUT) vs Lauri Markkanen',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Julius Randle', team: 'MIN', propType: 'Points + Rebounds', line: 'Over 30.5 P+R', winProbLive: 72, winProbPrior: 66, tag: 'Usage Surge • Edwards OUT', note: 'Primary half-court scoring and creation hub without Edwards.' },
+          { rank: 2, playerOrTarget: 'Lauri Markkanen', team: 'UTA', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 70, winProbPrior: 68, tag: 'Off-Screen & Trail 3PT Big', note: 'Primary scoring focal point for Utah at home.' },
+          { rank: 3, playerOrTarget: 'Rudy Gobert', team: 'MIN', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 68, winProbPrior: 67, tag: 'Rim Protector & Glass', note: 'Consistent double-digit rebounding in Salt Lake City.' },
+          { rank: 4, playerOrTarget: 'Naz Reid', team: 'MIN', propType: 'Points', line: 'Over 16.5 PTS', winProbLive: 67, winProbPrior: 61, tag: 'Shot Volume • Edwards OUT', note: 'Extra perimeter and face-up shot attempts.' },
+          { rank: 5, playerOrTarget: 'Keyonte George', team: 'UTA', propType: 'Points + Assists', line: 'Over 23.5 P+A', winProbLive: 66, winProbPrior: 64, tag: 'Lead Guard • Edwards OUT', note: 'Less perimeter defensive pressure with Edwards sidelined.' },
+          { rank: 6, playerOrTarget: 'Jaden McDaniels', team: 'MIN', propType: 'Points', line: 'Over 12.5 PTS', winProbLive: 64, winProbPrior: 60, tag: 'Wing Usage • Edwards OUT', note: 'Increased corner 3PT and cutting touches.' },
+          { rank: 7, playerOrTarget: 'Lauri Markkanen', team: 'UTA', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 63, winProbPrior: 62, tag: '7-Foot Perimeter Spacer', note: 'High volume from beyond the arc.' },
+          { rank: 8, playerOrTarget: 'Mike Conley', team: 'MIN', propType: 'Assists', line: 'Over 5.5 AST', winProbLive: 62, winProbPrior: 60, tag: 'Veteran PnR Organizer', note: 'More half-court ball-handling with Edwards out.' },
+          { rank: 9, playerOrTarget: 'John Collins', team: 'UTA', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 61, winProbPrior: 60, tag: 'Roll & Glass Forward', note: 'High-efficiency paint finishing.' },
+          { rank: 10, playerOrTarget: 'Julius Randle', team: 'MIN', propType: 'Assists', line: 'Over 4.5 AST', winProbLive: 60, winProbPrior: 57, tag: 'Point-Forward • Edwards OUT', note: 'Higher assist rate driving and kicking to shooters.' }
+        ]
+      },
+      {
+        id: 'nba-20261215-nop-lal',
+        sport: 'nba',
+        date: '2026-12-15',
+        league: 'NBA',
+        timePHT: '11:00 AM PHT',
+        statusBadge: 'Scheduled • 11:00 AM PHT',
+        awayTeam: 'New Orleans Pelicans',
+        homeTeam: 'Los Angeles Lakers',
+        awayProbLive: 46,
+        homeProbLive: 54,
+        awayProbPrior: 36,
+        homeProbPrior: 64,
+        injuries: [
+          { team: 'LAL', detail: 'Luka Dončić OUT (Calf; out until at least Dec 16, 2026) — Austin Reaves (24.5 PPG) & Walker Kessler (11.2 RPG) lead LAL.' },
+          { team: 'NOP', detail: 'Zion Williamson active (23.1 PPG) & Michael Porter Jr. active.' }
+        ],
+        strategy: 'With Luka Dončić (35.9 PPG, 7.9 APG) ruled OUT until at least Dec 16 due to a calf injury, Austin Reaves (24.5 PPG) takes over primary perimeter creation alongside Walker Kessler (11.2 RPG) against Zion Williamson (23.1 PPG) and Michael Porter Jr.',
+        statsEdge: 'Reaves (24.5 PPG) & Kessler (11.2 RPG) [Luka OUT] vs Zion (23.1) & MPJ',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Austin Reaves', team: 'LAL', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 75, winProbPrior: 67, tag: '24.5 PPG • Luka Dončić OUT', note: 'Primary ball-handler and shot creator with Dončić sidelined.' },
+          { rank: 2, playerOrTarget: 'Walker Kessler', team: 'LAL', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 73, winProbPrior: 70, tag: '11.2 RPG • Paint Anchor', note: 'Critical rim protection and glass control against Zion.' },
+          { rank: 3, playerOrTarget: 'Zion Williamson', team: 'NOP', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 71, winProbPrior: 69, tag: '23.1 PPG • Downhill Bully', note: 'Relentless paint drives and free-throw pressure.' },
+          { rank: 4, playerOrTarget: 'Austin Reaves', team: 'LAL', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 70, winProbPrior: 64, tag: 'Lead Guard • Luka OUT', note: 'Expanded PnR scoring and foul-drawing workload.' },
+          { rank: 5, playerOrTarget: 'Michael Porter Jr.', team: 'NOP', propType: 'Points + Rebounds', line: 'Over 24.5 P+R', winProbLive: 68, winProbPrior: 66, tag: 'Floor-Spacing Forward', note: 'High catch-and-shoot volume and defensive rebounding.' },
+          { rank: 6, playerOrTarget: 'Walker Kessler', team: 'LAL', propType: 'Blocks + Rebounds', line: 'Over 13.5 B+R', winProbLive: 66, winProbPrior: 64, tag: 'Rim Deterrence vs NOP', note: 'High block opportunity rate contesting Zion paint attacks.' },
+          { rank: 7, playerOrTarget: 'LeBron James', team: 'LAL', propType: 'Assists', line: 'Over 7.5 AST', winProbLive: 65, winProbPrior: 60, tag: 'Point-Forward • Luka OUT', note: 'Increased half-court facilitation alongside Reaves.' },
+          { rank: 8, playerOrTarget: 'Zion Williamson', team: 'NOP', propType: 'Points + Rebounds', line: 'Over 29.5 P+R', winProbLive: 64, winProbPrior: 63, tag: 'Paint Scoring & O-Boards', note: 'High offensive rebound putback volume.' },
+          { rank: 9, playerOrTarget: 'Michael Porter Jr.', team: 'NOP', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 62, winProbPrior: 61, tag: 'Perimeter Spacer', note: 'Open wing 3PT looks off Zion drive-and-kicks.' },
+          { rank: 10, playerOrTarget: 'Dalton Knecht', team: 'LAL', propType: 'Points', line: 'Over 13.5 PTS', winProbLive: 61, winProbPrior: 57, tag: 'Wing Shot Volume • Luka OUT', note: 'Extra perimeter shot attempts with Dončić out.' }
+        ]
+      },
+
+      // =====================================================================
+      // DECEMBER 16, 2026 (DAY +2) — NBA (ALL VERIFIED GAMES IN PHT)
+      // =====================================================================
+      {
+        id: 'nba-20261216-sas-cle',
+        sport: 'nba',
+        date: '2026-12-16',
+        league: 'NBA',
+        timePHT: '9:00 AM PHT',
+        statusBadge: 'Scheduled • 9:00 AM PHT',
+        awayTeam: 'San Antonio Spurs',
+        homeTeam: 'Cleveland Cavaliers',
+        awayProbLive: 48,
+        homeProbLive: 52,
+        awayProbPrior: 48,
+        homeProbPrior: 52,
+        injuries: [
+          { team: 'SAS', detail: 'Victor Wembanyama active (31.6 PPG, 12.3 RPG) — rim & perimeter anchor.' },
+          { team: 'CLE', detail: 'Donovan Mitchell active (25.6 PPG) & Jarrett Allen active (64.1% FG).' }
+        ],
+        strategy: 'Victor Wembanyama (31.6 PPG, 12.3 RPG) tests Jarrett Allen (64.1% FG) and Evan Mobley at the rim while Donovan Mitchell (25.6 PPG) leads Cleveland’s backcourt.',
+        statsEdge: 'Wembanyama (31.6/12.3) vs Mitchell (25.6 PPG) & Jarrett Allen (64.1% FG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Points + Rebounds', line: 'Over 42.5 P+R', winProbLive: 73, winProbPrior: 73, tag: '31.6 PPG + 12.3 RPG Unicorn', note: '43.9 combined P+R season baseline.' },
+          { rank: 2, playerOrTarget: 'Donovan Mitchell', team: 'CLE', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 70, winProbPrior: 70, tag: '25.6 PPG • Pull-Up Guard', note: 'High off-dribble 3PT and midrange volume at home.' },
+          { rank: 3, playerOrTarget: 'Jarrett Allen', team: 'CLE', propType: 'Points + Rebounds', line: 'Over 22.5 P+R', winProbLive: 68, winProbPrior: 68, tag: '64.1% FG • PnR Roll Finisher', note: 'Ultra-efficient lob and paint finishing.' },
+          { rank: 4, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 67, winProbPrior: 67, tag: '12.3 RPG • Glass Anchor', note: 'Consistent double-digit rebounding volume.' },
+          { rank: 5, playerOrTarget: 'Darius Garland', team: 'CLE', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 66, winProbPrior: 66, tag: 'PnR Feeder to Allen (64.1% FG)', note: 'High lob conversion with Jarrett Allen.' },
+          { rank: 6, playerOrTarget: 'De’Aaron Fox', team: 'SAS', propType: 'Points + Assists', line: 'Over 26.5 P+A', winProbLive: 65, winProbPrior: 65, tag: 'Transition & PnR Guard', note: 'Speed mismatch pushing tempo on the road.' },
+          { rank: 7, playerOrTarget: 'Evan Mobley', team: 'CLE', propType: 'Rebounds + Blocks', line: 'Over 10.5 R+B', winProbLive: 64, winProbPrior: 64, tag: 'Switchable Twin-Tower Big', note: 'Key defensive assignment against Wembanyama.' },
+          { rank: 8, playerOrTarget: 'Donovan Mitchell', team: 'CLE', propType: 'Three-Pointers Made', line: 'Over 3.5 3PM', winProbLive: 62, winProbPrior: 62, tag: 'Perimeter Pull-Up Volume', note: 'High three-point attempt rate to stretch Wemby.' },
+          { rank: 9, playerOrTarget: 'Jarrett Allen', team: 'CLE', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 61, winProbPrior: 61, tag: 'Interior Glass Presence', note: 'Strong defensive rebounding rate at home.' },
+          { rank: 10, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 60, winProbPrior: 60, tag: 'Pick-and-Pop Spacer', note: 'Steps out to perimeter against Allen/Mobley drop.' }
+        ]
+      },
+      {
+        id: 'nba-20261216-den-por',
+        sport: 'nba',
+        date: '2026-12-16',
+        league: 'NBA',
+        timePHT: '12:00 PM PHT',
+        statusBadge: 'Scheduled • 12:00 PM PHT',
+        awayTeam: 'Denver Nuggets',
+        homeTeam: 'Portland Trail Blazers',
+        awayProbLive: 63,
+        homeProbLive: 37,
+        awayProbPrior: 63,
+        homeProbPrior: 37,
+        injuries: [
+          { team: 'DEN', detail: 'Nikola Jokić active (23.8 PPG, 10.7 RPG, 8.9 APG) & Jamal Murray active (25.9 PPG).' },
+          { team: 'POR', detail: 'Deni Avdija active (24.0 PPG, 6.2 APG) & Donovan Clingan active (11.2 RPG).' }
+        ],
+        strategy: 'Nikola Jokić (23.8 PPG, 10.7 RPG, 8.9 APG) and Jamal Murray (25.9 PPG) bring their two-man game into Portland against Deni Avdija (24.0 PPG, 6.2 APG) and Donovan Clingan (11.2 RPG).',
+        statsEdge: 'Jokić (23.8/10.7/8.9) & Murray (25.9) vs Avdija (24.0/6.2) & Clingan (11.2 RPG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Nikola Jokić', team: 'DEN', propType: 'Rebounds + Assists', line: 'Over 18.5 R+A', winProbLive: 74, winProbPrior: 74, tag: '10.7 RPG + 8.9 APG Hub', note: '19.6 combined R+A season average.' },
+          { rank: 2, playerOrTarget: 'Jamal Murray', team: 'DEN', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 71, winProbPrior: 71, tag: '25.9 PPG • Two-Man Closer', note: 'High pull-up volume off Jokić DHOs.' },
+          { rank: 3, playerOrTarget: 'Donovan Clingan', team: 'POR', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 69, winProbPrior: 69, tag: '11.2 RPG • Drop Rim Anchor', note: 'Heavy paint minutes battling Jokić on the glass.' },
+          { rank: 4, playerOrTarget: 'Deni Avdija', team: 'POR', propType: 'Points + Assists', line: 'Over 29.5 P+A', winProbLive: 68, winProbPrior: 68, tag: '24.0 PPG + 6.2 APG Wing', note: 'Primary point-forward slasher for Portland.' },
+          { rank: 5, playerOrTarget: 'Nikola Jokić', team: 'DEN', propType: 'Points + Rebounds + Assists', line: 'Over 42.5 PRA', winProbLive: 67, winProbPrior: 67, tag: '43.4 PRA Season Baseline', note: 'Dominates every offensive possession in half-court.' },
+          { rank: 6, playerOrTarget: 'Deni Avdija', team: 'POR', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 65, winProbPrior: 65, tag: '24.0 PPG • Downhill Slasher', note: 'High transition and free-throw volume at home.' },
+          { rank: 7, playerOrTarget: 'Nikola Jokić', team: 'DEN', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 64, winProbPrior: 64, tag: '8.9 APG • High-Post Hub', note: 'Finds backdoor cutters against Clingan drop coverage.' },
+          { rank: 8, playerOrTarget: 'Aaron Gordon', team: 'DEN', propType: 'Points + Rebounds', line: 'Over 19.5 P+R', winProbLive: 63, winProbPrior: 63, tag: 'Dunker-Spot Cutter', note: 'High-efficiency finishes off Jokić passes.' },
+          { rank: 9, playerOrTarget: 'Shaedon Sharpe', team: 'POR', propType: 'Points', line: 'Over 17.5 PTS', winProbLive: 62, winProbPrior: 62, tag: 'Athletic Perimeter Scorer', note: 'Secondary pull-up and transition scoring.' },
+          { rank: 10, playerOrTarget: 'Jamal Murray', team: 'DEN', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 60, winProbPrior: 60, tag: 'PnR Pull-Up 3PT Threat', note: 'Punishes drop coverage from beyond the arc.' }
+        ]
+      },
+
+      // =====================================================================
+      // DECEMBER 17, 2026 (DAY +3) — NBA (ALL 7 VERIFIED GAMES IN PHT)
+      // =====================================================================
+      {
+        id: 'nba-20261217-gsw-ind',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Golden State Warriors',
+        homeTeam: 'Indiana Pacers',
+        awayProbLive: 57,
+        homeProbLive: 43,
+        awayProbPrior: 55,
+        homeProbPrior: 45,
+        injuries: [
+          { team: 'IND', detail: 'Tyrese Haliburton recovering from calf strain (out through Dec 16; questionable/monitored for Dec 17).' },
+          { team: 'GSW', detail: 'Stephen Curry & Draymond Green active on road rotation.' }
+        ],
+        strategy: 'Golden State’s perimeter motion and Stephen Curry’s shooting test Indiana’s up-tempo frontcourt led by Pascal Siakam and Andrew Nembhard.',
+        statsEdge: 'GSW Perimeter Motion vs IND Pace & Siakam Hub',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Stephen Curry', team: 'GSW', propType: 'Three-Pointers Made', line: 'Over 4.5 3PM', winProbLive: 72, winProbPrior: 71, tag: 'High-Pace Perimeter Volume', note: 'Indiana’s fast tempo creates extra transition 3PT looks.' },
+          { rank: 2, playerOrTarget: 'Pascal Siakam', team: 'IND', propType: 'Points + Rebounds', line: 'Over 29.5 P+R', winProbLive: 70, winProbPrior: 68, tag: 'Primary Frontcourt Hub', note: 'Size and post mismatch against Golden State wings.' },
+          { rank: 3, playerOrTarget: 'Stephen Curry', team: 'GSW', propType: 'Points', line: 'Over 25.5 PTS', winProbLive: 69, winProbPrior: 68, tag: 'Off-Ball & PnR Scorer', note: 'Primary scoring focal point in high-total matchup.' },
+          { rank: 4, playerOrTarget: 'Andrew Nembhard', team: 'IND', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 67, winProbPrior: 63, tag: 'Lead Guard • Haliburton Monitor', note: 'High on-ball orchestration if Haliburton is restricted.' },
+          { rank: 5, playerOrTarget: 'Draymond Green', team: 'GSW', propType: 'Rebounds + Assists', line: 'Over 12.5 R+A', winProbLive: 66, winProbPrior: 65, tag: 'High-Post Split Facilitator', note: 'Triggers Warriors off-ball screening actions.' },
+          { rank: 6, playerOrTarget: 'Bennedict Mathurin', team: 'IND', propType: 'Points', line: 'Over 17.5 PTS', winProbLive: 64, winProbPrior: 63, tag: 'Transition Rim Attacker', note: 'Thrives in fast-paced home games.' },
+          { rank: 7, playerOrTarget: 'Myles Turner', team: 'IND', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 63, winProbPrior: 62, tag: 'Pick-and-Pop Center', note: 'Interior size and perimeter floor spacing.' },
+          { rank: 8, playerOrTarget: 'Jonathan Kuminga', team: 'GSW', propType: 'Points', line: 'Over 16.5 PTS', winProbLive: 62, winProbPrior: 62, tag: 'Downhill Wing Slasher', note: 'Attacks open transition lanes.' },
+          { rank: 9, playerOrTarget: 'Buddy Hield', team: 'GSW', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Former-Team Perimeter Spacer', note: 'High catch-and-shoot volume in Indiana.' },
+          { rank: 10, playerOrTarget: 'Trayce Jackson-Davis', team: 'GSW', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 60, winProbPrior: 60, tag: 'Lob & Glass Big', note: 'Active offensive rebounding in up-tempo game.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-cle-orl',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Cleveland Cavaliers',
+        homeTeam: 'Orlando Magic',
+        awayProbLive: 53,
+        homeProbLive: 47,
+        awayProbPrior: 53,
+        homeProbPrior: 47,
+        injuries: [
+          { team: 'CLE', detail: 'Donovan Mitchell active (25.6 PPG) & Jarrett Allen active (64.1% FG).' },
+          { team: 'ORL', detail: 'Franz Wagner active (24.7 PPG, 7.7 APG) & Desmond Bane active on wing.' }
+        ],
+        strategy: 'Donovan Mitchell (25.6 PPG) and Jarrett Allen (64.1% FG) face Franz Wagner (24.7 PPG, 7.7 APG) and Desmond Bane in a defensive Eastern Conference showdown.',
+        statsEdge: 'Mitchell (25.6) & Allen (64.1% FG) vs Wagner (24.7/7.7) & Bane',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Franz Wagner', team: 'ORL', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 71, winProbPrior: 71, tag: '24.7 PPG + 7.7 APG Wing', note: 'Primary size-mismatch creator for Orlando.' },
+          { rank: 2, playerOrTarget: 'Donovan Mitchell', team: 'CLE', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 70, winProbPrior: 70, tag: '25.6 PPG • Pull-Up Guard', note: 'Primary half-court shot-maker against Orlando’s length.' },
+          { rank: 3, playerOrTarget: 'Jarrett Allen', team: 'CLE', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 68, winProbPrior: 68, tag: '64.1% FG • Rim Finisher', note: 'High-percentage lob and paint finishes.' },
+          { rank: 4, playerOrTarget: 'Desmond Bane', team: 'ORL', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 66, winProbPrior: 66, tag: '3PT & Closeout Scorer', note: 'Key perimeter floor spacer alongside Wagner.' },
+          { rank: 5, playerOrTarget: 'Franz Wagner', team: 'ORL', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 65, winProbPrior: 65, tag: '7.7 APG • Half-Court Hub', note: 'Consistent kick-outs to Bane and perimeter shooters.' },
+          { rank: 6, playerOrTarget: 'Evan Mobley', team: 'CLE', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 64, winProbPrior: 64, tag: 'Switchable Frontcourt Big', note: 'Critical defensive rebounding against Orlando’s size.' },
+          { rank: 7, playerOrTarget: 'Darius Garland', team: 'CLE', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 63, winProbPrior: 63, tag: 'PnR Table-Setter', note: 'Feeds Allen rolls and perimeter shooters.' },
+          { rank: 8, playerOrTarget: 'Desmond Bane', team: 'ORL', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 62, winProbPrior: 62, tag: 'Perimeter Volume', note: 'High spot-up and off-screen 3PT rate.' },
+          { rank: 9, playerOrTarget: 'Jalen Suggs', team: 'ORL', propType: 'Steals + Blocks', line: 'Over 1.5 STL+BLK', winProbLive: 61, winProbPrior: 61, tag: 'On-Ball Guard Defender', note: 'Physical perimeter defense against Mitchell/Garland.' },
+          { rank: 10, playerOrTarget: 'Jarrett Allen', team: 'CLE', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 60, winProbPrior: 60, tag: 'Paint Glass Anchor', note: 'Consistent interior rebounding presence.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-lac-cha',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Los Angeles Clippers',
+        homeTeam: 'Charlotte Hornets',
+        awayProbLive: 54,
+        homeProbLive: 46,
+        awayProbPrior: 54,
+        homeProbPrior: 46,
+        injuries: [
+          { team: 'LAC', detail: 'Rui Hachimura active on LAC frontcourt; Bradley Beal OUT.' },
+          { team: 'CHA', detail: 'LaMelo Ball & Brandon Miller active in Charlotte.' }
+        ],
+        strategy: 'Rui Hachimura and James Harden lead the Clippers’ half-court attack with Bradley Beal out, countering LaMelo Ball and Brandon Miller’s transition pace in Charlotte.',
+        statsEdge: 'Rui Hachimura & Harden (Beal OUT) vs LaMelo & Brandon Miller',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Rui Hachimura', team: 'LAC', propType: 'Points', line: 'Over 16.5 PTS', winProbLive: 71, winProbPrior: 66, tag: 'Usage Bump • Bradley Beal OUT', note: 'Expanded midrange and corner 3PT touches without Beal.' },
+          { rank: 2, playerOrTarget: 'LaMelo Ball', team: 'CHA', propType: 'Points + Assists', line: 'Over 30.5 P+A', winProbLive: 69, winProbPrior: 69, tag: 'Up-Tempo Floor General', note: 'Primary playmaker and pull-up shooter at home.' },
+          { rank: 3, playerOrTarget: 'James Harden', team: 'LAC', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 68, winProbPrior: 65, tag: 'Primary Creator • Beal OUT', note: 'High on-ball playmaking share in PnR sets.' },
+          { rank: 4, playerOrTarget: 'Brandon Miller', team: 'CHA', propType: 'Points', line: 'Over 20.5 PTS', winProbLive: 66, winProbPrior: 66, tag: '3-Level Perimeter Wing', note: 'High shot volume off LaMelo kick-outs.' },
+          { rank: 5, playerOrTarget: 'Ivica Zubac', team: 'LAC', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 65, winProbPrior: 65, tag: 'Interior Glass Advantage', note: 'Strong rebounding edge against Charlotte’s frontcourt.' },
+          { rank: 6, playerOrTarget: 'Rui Hachimura', team: 'LAC', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 64, winProbPrior: 60, tag: '32+ Min Wing Role • Beal OUT', note: 'Steady scoring and defensive glass workload.' },
+          { rank: 7, playerOrTarget: 'Miles Bridges', team: 'CHA', propType: 'Points + Rebounds', line: 'Over 23.5 P+R', winProbLive: 63, winProbPrior: 63, tag: 'Transition Finisher', note: 'Athletic lob and rebound production.' },
+          { rank: 8, playerOrTarget: 'Norman Powell', team: 'LAC', propType: 'Points', line: 'Over 18.5 PTS', winProbLive: 62, winProbPrior: 59, tag: 'Off-Screen Scorer • Beal OUT', note: 'Extra perimeter scoring load with Beal sidelined.' },
+          { rank: 9, playerOrTarget: 'LaMelo Ball', team: 'CHA', propType: 'Three-Pointers Made', line: 'Over 3.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Deep-Range Pull-Up Guard', note: 'High volume from beyond the arc at Spectrum Center.' },
+          { rank: 10, playerOrTarget: 'Ivica Zubac', team: 'LAC', propType: 'Points + Rebounds', line: 'Over 22.5 P+R', winProbLive: 60, winProbPrior: 60, tag: 'PnR Roll Target w/ Harden', note: 'High-percentage pocket-pass finishes.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-pho-det',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Phoenix Suns',
+        homeTeam: 'Detroit Pistons',
+        awayProbLive: 61,
+        homeProbLive: 39,
+        awayProbPrior: 56,
+        homeProbPrior: 44,
+        injuries: [
+          { team: 'DET', detail: 'Cade Cunningham OUT (Knee; out until at least Dec 27, 2026).' },
+          { team: 'PHO', detail: 'Devin Booker active (24.5 PPG) — primary midrange & PnR scorer.' }
+        ],
+        strategy: 'Devin Booker (24.5 PPG) and Kevin Durant lead Phoenix’s efficient half-court offense in Detroit while Cade Cunningham remains sidelined with a knee injury.',
+        statsEdge: 'Devin Booker (24.5 PPG) vs DET Without Cade Cunningham',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Devin Booker', team: 'PHO', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 73, winProbPrior: 71, tag: '24.5 PPG • Midrange/PnR', note: 'Primary scoring focal point on the road.' },
+          { rank: 2, playerOrTarget: 'Jaden Ivey', team: 'DET', propType: 'Points + Assists', line: 'Over 24.5 P+A', winProbLive: 70, winProbPrior: 64, tag: 'Usage Spike • Cunningham OUT', note: 'Carries primary guard creation with Cunningham out.' },
+          { rank: 3, playerOrTarget: 'Jalen Duren', team: 'DET', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 68, winProbPrior: 67, tag: 'Interior Glass Anchor', note: 'Strong rebounding presence in the paint.' },
+          { rank: 4, playerOrTarget: 'Devin Booker', team: 'PHO', propType: 'Points + Assists', line: 'Over 30.5 P+A', winProbLive: 67, winProbPrior: 66, tag: 'PnR Orchestrator', note: 'High scoring and secondary assist rate.' },
+          { rank: 5, playerOrTarget: 'Kevin Durant', team: 'PHO', propType: 'Points', line: 'Over 23.5 PTS', winProbLive: 66, winProbPrior: 65, tag: '3-Level Isolation Scorer', note: 'High-efficiency pull-up looks against Detroit wings.' },
+          { rank: 6, playerOrTarget: 'Tobias Harris', team: 'DET', propType: 'Points', line: 'Over 15.5 PTS', winProbLive: 64, winProbPrior: 61, tag: 'Half-Court Wing • Cunningham OUT', note: 'Expanded isolation and midrange touches.' },
+          { rank: 7, playerOrTarget: 'Jusuf Nurkić', team: 'PHO', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 63, winProbPrior: 63, tag: 'Physical Screen & Glass Big', note: 'Battles Duren on the defensive glass.' },
+          { rank: 8, playerOrTarget: 'Grayson Allen', team: 'PHO', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 62, winProbPrior: 62, tag: 'Perimeter Catch-and-Shoot', note: 'Open corner and wing 3PT looks off Booker drives.' },
+          { rank: 9, playerOrTarget: 'Ausar Thompson', team: 'DET', propType: 'Rebounds + Steals', line: 'Over 7.5 R+S', winProbLive: 61, winProbPrior: 60, tag: 'High-Motor Wing Defender', note: 'Active deflections and transition boards.' },
+          { rank: 10, playerOrTarget: 'Jaden Ivey', team: 'DET', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 60, winProbPrior: 57, tag: 'Downhill Guard • Cunningham OUT', note: 'Primary perimeter drive threat for Detroit.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-was-bos',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:00 AM PHT',
+        statusBadge: 'Scheduled • 8:00 AM PHT',
+        awayTeam: 'Washington Wizards',
+        homeTeam: 'Boston Celtics',
+        awayProbLive: 32,
+        homeProbLive: 68,
+        awayProbPrior: 32,
+        homeProbPrior: 68,
+        injuries: [
+          { team: 'WAS', detail: 'Anthony Davis active (24.5 PPG, 10.8 RPG) & Trae Young active (8.9 APG).' },
+          { team: 'BOS', detail: 'Jayson Tatum active (26.3 PPG, 6.7 APG) — Paul George, Neemias Queta & Payton Pritchard OUT.' }
+        ],
+        strategy: 'In the second leg of their Boston set, Jayson Tatum (26.3 PPG, 6.7 APG) leads Boston without Paul George, Neemias Queta, and Payton Pritchard against Trae Young (8.9 APG) and Anthony Davis (24.5 PPG, 10.8 RPG).',
+        statsEdge: 'Tatum (26.3/6.7 - PG/Queta/Pritchard OUT) vs AD (24.5/10.8) & Trae (8.9 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points + Assists', line: 'Over 32.5 P+A', winProbLive: 73, winProbPrior: 70, tag: '26.3/6.7 • PG/Pritchard OUT', note: 'Primary initiator and scoring engine at home.' },
+          { rank: 2, playerOrTarget: 'Anthony Davis', team: 'WAS', propType: 'Points + Rebounds', line: 'Over 34.5 P+R', winProbLive: 71, winProbPrior: 69, tag: '24.5/10.8 • Queta OUT', note: 'Interior size advantage against Boston’s depleted frontcourt.' },
+          { rank: 3, playerOrTarget: 'Trae Young', team: 'WAS', propType: 'Assists', line: 'Over 8.5 AST', winProbLive: 70, winProbPrior: 70, tag: '8.9 APG • PnR Maestro', note: 'High lob and pocket-pass efficiency with Anthony Davis.' },
+          { rank: 4, playerOrTarget: 'Jayson Tatum', team: 'BOS', propType: 'Points', line: 'Over 25.5 PTS', winProbLive: 68, winProbPrior: 66, tag: '26.3 PPG • 3-Level Wing', note: 'High shot volume against Washington’s perimeter defense.' },
+          { rank: 5, playerOrTarget: 'Anthony Davis', team: 'WAS', propType: 'Rebounds', line: 'Over 10.5 REB', winProbLive: 67, winProbPrior: 65, tag: '10.8 RPG • Glass Dominance', note: 'Favorable rebounding matchup with Neemias Queta out.' },
+          { rank: 6, playerOrTarget: 'Derrick White', team: 'BOS', propType: 'Points + Assists', line: 'Over 21.5 P+A', winProbLive: 65, winProbPrior: 63, tag: 'Guard Usage • Pritchard OUT', note: 'Extended backcourt creation and defensive minutes.' },
+          { rank: 7, playerOrTarget: 'Jaylen Brown', team: 'BOS', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 64, winProbPrior: 63, tag: 'Transition & Midrange Wing', note: 'Attacking closeouts at TD Garden.' },
+          { rank: 8, playerOrTarget: 'Trae Young', team: 'WAS', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 63, winProbPrior: 63, tag: 'High-Usage PnR Guard', note: 'Floater and deep 3PT threat paired with AD rolls.' },
+          { rank: 9, playerOrTarget: 'Al Horford', team: 'BOS', propType: 'Rebounds + Assists', line: 'Over 9.5 R+A', winProbLive: 62, winProbPrior: 59, tag: 'Frontcourt Minutes • Queta OUT', note: 'Increased starting center workload guarding AD.' },
+          { rank: 10, playerOrTarget: 'Alex Sarr', team: 'WAS', propType: 'Rebounds + Blocks', line: 'Over 8.5 R+B', winProbLive: 60, winProbPrior: 60, tag: 'Weak-Side Rim Protector', note: 'Complementary frontcourt length next to Anthony Davis.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-sas-tor',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:30 AM PHT',
+        statusBadge: 'Scheduled • 8:30 AM PHT',
+        awayTeam: 'San Antonio Spurs',
+        homeTeam: 'Toronto Raptors',
+        awayProbLive: 56,
+        homeProbLive: 44,
+        awayProbPrior: 56,
+        homeProbPrior: 44,
+        injuries: [
+          { team: 'SAS', detail: 'Victor Wembanyama active (31.6 PPG, 12.3 RPG).' },
+          { team: 'TOR', detail: 'Scottie Barnes active (29.0 PPG) & Immanuel Quickley active (7.4 APG).' }
+        ],
+        strategy: 'Victor Wembanyama’s 31.6 PPG / 12.3 RPG rim protection and floor spacing clash with Scottie Barnes (29.0 PPG) and Immanuel Quickley (7.4 APG) in Toronto.',
+        statsEdge: 'Wembanyama (31.6/12.3) vs Barnes (29.0 PPG) & Quickley (7.4 APG)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Points + Rebounds', line: 'Over 42.5 P+R', winProbLive: 73, winProbPrior: 73, tag: '31.6 PPG + 12.3 RPG Unicorn', note: '43.9 combined P+R season baseline.' },
+          { rank: 2, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points', line: 'Over 27.5 PTS', winProbLive: 70, winProbPrior: 70, tag: '29.0 PPG • Point-Forward', note: 'High-usage downhill and midrange creation at home.' },
+          { rank: 3, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 69, winProbPrior: 69, tag: '12.3 RPG • Rim Protector', note: 'Dominant defensive rebound control.' },
+          { rank: 4, playerOrTarget: 'Immanuel Quickley', team: 'TOR', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 67, winProbPrior: 67, tag: '7.4 APG • PnR Guard', note: 'Primary perimeter distributor for Toronto.' },
+          { rank: 5, playerOrTarget: 'De’Aaron Fox', team: 'SAS', propType: 'Points + Assists', line: 'Over 26.5 P+A', winProbLive: 66, winProbPrior: 66, tag: 'Transition & PnR Guard', note: 'Speed advantage in open-court transitions.' },
+          { rank: 6, playerOrTarget: 'Scottie Barnes', team: 'TOR', propType: 'Points + Rebounds + Assists', line: 'Over 39.5 PRA', winProbLive: 65, winProbPrior: 65, tag: 'All-Around Initiator', note: 'Multi-category workload across 36+ minutes.' },
+          { rank: 7, playerOrTarget: 'Victor Wembanyama', team: 'SAS', propType: 'Blocks', line: 'Over 3.5 BLK', winProbLive: 64, winProbPrior: 64, tag: 'Elite Paint Deterrence', note: 'High contest rate against Toronto rim drives.' },
+          { rank: 8, playerOrTarget: 'Jakob Poeltl', team: 'TOR', propType: 'Rebounds', line: 'Over 8.5 REB', winProbLive: 62, winProbPrior: 62, tag: 'Interior Screen & Glass Big', note: 'Physical paint battle against former club.' },
+          { rank: 9, playerOrTarget: 'RJ Barrett', team: 'TOR', propType: 'Points', line: 'Over 18.5 PTS', winProbLive: 61, winProbPrior: 61, tag: 'Downhill Wing Slasher', note: 'Secondary rim pressure alongside Barnes.' },
+          { rank: 10, playerOrTarget: 'Stephon Castle', team: 'SAS', propType: 'Points + Assists', line: 'Over 17.5 P+A', winProbLive: 60, winProbPrior: 60, tag: 'Two-Way Slasher Guard', note: 'Active cutting and secondary playmaking.' }
+        ]
+      },
+      {
+        id: 'nba-20261217-dal-bkn',
+        sport: 'nba',
+        date: '2026-12-17',
+        league: 'NBA',
+        timePHT: '8:30 AM PHT',
+        statusBadge: 'Scheduled • 8:30 AM PHT',
+        awayTeam: 'Dallas Mavericks',
+        homeTeam: 'Brooklyn Nets',
+        awayProbLive: 55,
+        homeProbLive: 45,
+        awayProbPrior: 55,
+        homeProbPrior: 45,
+        injuries: [
+          { team: 'DAL', detail: 'Cooper Flagg active (25.2 PPG, 7.0 APG) — Kyrie Irving DOUBTFUL & Dereck Lively II OUT.' },
+          { team: 'BKN', detail: 'Cam Thomas & Nic Claxton active at Barclays Center.' }
+        ],
+        strategy: 'Cooper Flagg (25.2 PPG, 7.0 APG) directs Dallas’s offense in Brooklyn with Kyrie Irving (Doubtful) and Dereck Lively II (OUT), squaring off against Cam Thomas and Nic Claxton.',
+        statsEdge: 'Cooper Flagg (25.2/7.0 - Kyrie D / Lively OUT) vs Cam Thomas & Claxton',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Points + Assists', line: 'Over 31.5 P+A', winProbLive: 74, winProbPrior: 70, tag: '25.2/7.0 • Kyrie Doubtful', note: 'Primary point-forward creator with Kyrie Irving doubtful.' },
+          { rank: 2, playerOrTarget: 'Cam Thomas', team: 'BKN', propType: 'Points', line: 'Over 22.5 PTS', winProbLive: 70, winProbPrior: 69, tag: 'Volume Pull-Up Scorer', note: 'Lead perimeter scorer for Brooklyn at home.' },
+          { rank: 3, playerOrTarget: 'Nic Claxton', team: 'BKN', propType: 'Rebounds', line: 'Over 9.5 REB', winProbLive: 68, winProbPrior: 66, tag: 'Glass Edge • Lively II OUT', note: 'Favorable interior rebounding matchup with Lively out.' },
+          { rank: 4, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 67, winProbPrior: 65, tag: '25.2 PPG • Lead Scorer', note: 'Expanded shot volume in half-court sets.' },
+          { rank: 5, playerOrTarget: 'Cooper Flagg', team: 'DAL', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 66, winProbPrior: 64, tag: '7.0 APG • Point-Forward', note: 'Orchestrates PnR and drive-and-kick spacing.' },
+          { rank: 6, playerOrTarget: 'P.J. Washington', team: 'DAL', propType: 'Points + Rebounds', line: 'Over 19.5 P+R', winProbLive: 65, winProbPrior: 62, tag: 'Small-Ball 5 • Lively II OUT', note: 'Expanded frontcourt minutes with Lively sidelined.' },
+          { rank: 7, playerOrTarget: 'Dennis Schröder', team: 'BKN', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 64, winProbPrior: 64, tag: 'PnR Table-Setter', note: 'High assist conversion feeding Claxton rolls.' },
+          { rank: 8, playerOrTarget: 'Klay Thompson', team: 'DAL', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 63, winProbPrior: 61, tag: 'Floor-Spacing Wing', note: 'Open catch-and-shoot volume off Flagg gravity.' },
+          { rank: 9, playerOrTarget: 'Cam Johnson', team: 'BKN', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Perimeter Wing Spacer', note: 'Consistent three-point volume at Barclays Center.' },
+          { rank: 10, playerOrTarget: 'Daniel Gafford', team: 'DAL', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 60, winProbPrior: 57, tag: 'Starting Center • Lively OUT', note: 'Increased paint minutes with Lively out.' }
+        ]
+      },
+
+      // =====================================================================
+      // OTHER BASKETBALL LEAGUES (EUROLEAGUE, PBA, NBL) — DEC 14 TO DEC 17
+      // =====================================================================
+      {
+        id: 'ob-20261214-euro-rm-oly',
+        sport: 'other-bball',
+        date: '2026-12-14',
+        league: 'EuroLeague',
+        timePHT: '7:45 PM PHT',
+        statusBadge: 'Upcoming • 7:45 PM PHT',
+        awayTeam: 'Olympiacos BC',
+        homeTeam: 'Real Madrid Baloncesto',
+        awayProbLive: 47,
+        homeProbLive: 53,
+        awayProbPrior: 49,
+        homeProbPrior: 51,
+        injuries: [
+          { team: 'OLY', detail: 'Frontcourt rotation monitored after heavy domestic weekend.' },
+          { team: 'RMB', detail: 'Facundo Campazzo, Džanan Musa & Walter Tavares active at WiZink Center.' }
+        ],
+        strategy: 'Real Madrid’s half-court pick-and-roll spacing led by Facundo Campazzo and Walter Tavares counters Olympiacos’s physical switch defense and Sasha Vezenkov’s off-ball movement.',
+        statsEdge: 'RMB PnR (Campazzo/Tavares) vs OLY Switch D & Vezenkov',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Sasha Vezenkov', team: 'OLY', propType: 'Points + Rebounds', line: 'Over 22.5 P+R', winProbLive: 71, winProbPrior: 70, tag: 'Off-Ball Cutter & Glass', note: 'High-efficiency catch-and-shoot and offensive rebound volume.' },
+          { rank: 2, playerOrTarget: 'Facundo Campazzo', team: 'RMB', propType: 'Assists', line: 'Over 6.5 AST', winProbLive: 69, winProbPrior: 68, tag: 'PnR Floor General', note: 'Primary orchestrator feeding Tavares rolls and corner shooters.' },
+          { rank: 3, playerOrTarget: 'Walter Tavares', team: 'RMB', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 68, winProbPrior: 67, tag: '7-Foot-3 Paint Anchor', note: 'Dominant interior rim protection and glass control.' },
+          { rank: 4, playerOrTarget: 'Džanan Musa', team: 'RMB', propType: 'Points', line: 'Over 14.5 PTS', winProbLive: 66, winProbPrior: 65, tag: 'Transition & Foul Magnet', note: 'Primary wing scorer for Real Madrid at home.' },
+          { rank: 5, playerOrTarget: 'Evan Fournier', team: 'OLY', propType: 'Points', line: 'Over 13.5 PTS', winProbLive: 65, winProbPrior: 64, tag: 'Pull-Up Perimeter Wing', note: 'Key late-clock shot creator for Olympiacos.' },
+          { rank: 6, playerOrTarget: 'Mario Hezonja', team: 'RMB', propType: 'Points + Rebounds', line: 'Over 17.5 P+R', winProbLive: 64, winProbPrior: 63, tag: 'Athletic Forward Scorer', note: 'Transition finishing and weak-side rebounding.' },
+          { rank: 7, playerOrTarget: 'Thomas Walkup', team: 'OLY', propType: 'Assists', line: 'Over 4.5 AST', winProbLive: 63, winProbPrior: 62, tag: 'Two-Way Point Guard', note: 'Initiates Olympiacos half-court motion sets.' },
+          { rank: 8, playerOrTarget: 'Nikola Milutinov', team: 'OLY', propType: 'Rebounds', line: 'Over 6.5 REB', winProbLive: 62, winProbPrior: 61, tag: 'Physical Paint Center', note: 'Key interior matchup battling Tavares.' },
+          { rank: 9, playerOrTarget: 'Gabriel Deck', team: 'RMB', propType: 'Points', line: 'Over 9.5 PTS', winProbLive: 61, winProbPrior: 60, tag: 'Low-Post Mismatch Forward', note: 'Punishes smaller perimeter switches in the post.' },
+          { rank: 10, playerOrTarget: 'Sasha Vezenkov', team: 'OLY', propType: 'Three-Pointers Made', line: 'Over 1.5 3PM', winProbLive: 60, winProbPrior: 59, tag: 'Quick-Release 3PT Spacer', note: 'High spot-up shooting volume.' }
+        ]
+      },
+      {
+        id: 'ob-20261214-pba-ginebra-smb',
+        sport: 'other-bball',
+        date: '2026-12-14',
+        league: 'PBA',
+        timePHT: '7:30 PM PHT',
+        statusBadge: 'Upcoming • 7:30 PM PHT',
+        awayTeam: 'San Miguel Beermen',
+        homeTeam: 'Barangay Ginebra San Miguel',
+        awayProbLive: 51,
+        homeProbLive: 49,
+        awayProbPrior: 52,
+        homeProbPrior: 48,
+        injuries: [
+          { team: 'SMB', detail: 'June Mar Fajardo & CJ Perez active on San Miguel’s core.' },
+          { team: 'GINEBRA', detail: 'Scottie Thompson & Justin Brownlee active for prime-time PHT tipoff.' }
+        ],
+        strategy: 'Prime-time PHT clash between June Mar Fajardo’s paint dominance and CJ Perez’s transition drives against Scottie Thompson’s rebounding/playmaking and Justin Brownlee’s all-around scoring.',
+        statsEdge: 'Fajardo & CJ Perez vs Scottie Thompson & Justin Brownlee',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'June Mar Fajardo', team: 'SMB', propType: 'Points + Rebounds', line: 'Over 31.5 P+R', winProbLive: 73, winProbPrior: 72, tag: '8-Time MVP Paint Anchor', note: 'Dominant low-post scoring and offensive glass control.' },
+          { rank: 2, playerOrTarget: 'Justin Brownlee', team: 'GINEBRA', propType: 'Points + Rebounds + Assists', line: 'Over 38.5 PRA', winProbLive: 71, winProbPrior: 70, tag: 'All-Around Triangle Hub', note: 'High-usage scoring and facilitation in prime-time clash.' },
+          { rank: 3, playerOrTarget: 'Scottie Thompson', team: 'GINEBRA', propType: 'Rebounds + Assists', line: 'Over 14.5 R+A', winProbLive: 69, winProbPrior: 68, tag: 'Triple-Double Guard Engine', note: 'Relentless guard rebounding and transition passing.' },
+          { rank: 4, playerOrTarget: 'CJ Perez', team: 'SMB', propType: 'Points', line: 'Over 19.5 PTS', winProbLive: 67, winProbPrior: 66, tag: 'Transition Slasher Guard', note: 'High fast-break and downhill drive volume.' },
+          { rank: 5, playerOrTarget: 'June Mar Fajardo', team: 'SMB', propType: 'Rebounds', line: 'Over 12.5 REB', winProbLive: 66, winProbPrior: 65, tag: 'Interior Glass Dominance', note: 'Major size edge on both backboards.' },
+          { rank: 6, playerOrTarget: 'Justin Brownlee', team: 'GINEBRA', propType: 'Points', line: 'Over 24.5 PTS', winProbLive: 65, winProbPrior: 64, tag: '3-Level Closer', note: 'Primary late-clock isolation and 3PT option.' },
+          { rank: 7, playerOrTarget: 'Stephen Holt', team: 'GINEBRA', propType: 'Points + Rebounds', line: 'Over 18.5 P+R', winProbLive: 63, winProbPrior: 62, tag: 'Two-Way Perimeter Wing', note: 'High-minute defensive and catch-and-shoot role.' },
+          { rank: 8, playerOrTarget: 'Marcio Lassiter', team: 'SMB', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 62, winProbPrior: 61, tag: 'Off-Screen 3PT Specialist', note: 'Open perimeter looks off Fajardo post double-teams.' },
+          { rank: 9, playerOrTarget: 'Japeth Aguilar', team: 'GINEBRA', propType: 'Points + Rebounds', line: 'Over 17.5 P+R', winProbLive: 61, winProbPrior: 60, tag: 'Vertical Lob Finisher', note: 'Transition dunks and weak-side rebounding.' },
+          { rank: 10, playerOrTarget: 'Chris Ross', team: 'SMB', propType: 'Assists + Steals', line: 'Over 6.5 A+S', winProbLive: 60, winProbPrior: 59, tag: 'Veteran Floor General', note: 'Entry passes to Fajardo and perimeter steals.' }
+        ]
+      },
+      {
+        id: 'ob-20261215-nbl-syd-mel',
+        sport: 'other-bball',
+        date: '2026-12-15',
+        league: 'NBL',
+        timePHT: '4:30 PM PHT',
+        statusBadge: 'Scheduled • 4:30 PM PHT',
+        awayTeam: 'Melbourne United',
+        homeTeam: 'Sydney Kings',
+        awayProbLive: 48,
+        homeProbLive: 52,
+        awayProbPrior: 48,
+        homeProbPrior: 52,
+        injuries: [
+          { team: 'SYD', detail: 'Jaylen Adams & Xavier Cooks active on Sydney’s core.' },
+          { team: 'MEL', detail: 'Chris Goulding & Matthew Dellavedova active for Melbourne.' }
+        ],
+        strategy: 'Sydney’s transition athleticism led by Jaylen Adams and Xavier Cooks meets Melbourne United’s disciplined half-court spacing with Chris Goulding and Matthew Dellavedova.',
+        statsEdge: 'SYD Pace (Adams/Cooks) vs MEL Half-Court Spacing (Goulding/Delly)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Xavier Cooks', team: 'SYD', propType: 'Points + Rebounds', line: 'Over 23.5 P+R', winProbLive: 71, winProbPrior: 71, tag: 'Transition Forward Hub', note: 'High-motor rim finishes and defensive glass control.' },
+          { rank: 2, playerOrTarget: 'Jaylen Adams', team: 'SYD', propType: 'Points + Assists', line: 'Over 24.5 P+A', winProbLive: 69, winProbPrior: 69, tag: 'Lead PnR Guard', note: 'Primary pull-up scorer and table-setter at home.' },
+          { rank: 3, playerOrTarget: 'Chris Goulding', team: 'MEL', propType: 'Three-Pointers Made', line: 'Over 3.5 3PM', winProbLive: 68, winProbPrior: 68, tag: 'Movement 3PT Shooter', note: 'High volume off pin-downs and staggered screens.' },
+          { rank: 4, playerOrTarget: 'Matthew Dellavedova', team: 'MEL', propType: 'Assists', line: 'Over 5.5 AST', winProbLive: 66, winProbPrior: 66, tag: 'Half-Court Organizer', note: 'Orchestrates Melbourne’s disciplined PnR sets.' },
+          { rank: 5, playerOrTarget: 'Jack White', team: 'MEL', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 65, winProbPrior: 65, tag: 'Athletic Glass Wing', note: 'Strong defensive and offensive rebounding motor.' },
+          { rank: 6, playerOrTarget: 'Cam Oliver', team: 'SYD', propType: 'Points + Rebounds', line: 'Over 19.5 P+R', winProbLive: 64, winProbPrior: 64, tag: 'Pick-and-Pop Athletic Big', note: 'Lob finishes and perimeter spacing.' },
+          { rank: 7, playerOrTarget: 'Shea Ili', team: 'MEL', propType: 'Points + Assists', line: 'Over 16.5 P+A', winProbLive: 63, winProbPrior: 63, tag: 'Two-Way Pressure Guard', note: 'Downhill rim attacks and perimeter defense.' },
+          { rank: 8, playerOrTarget: 'Kouat Noi', team: 'SYD', propType: 'Points', line: 'Over 12.5 PTS', winProbLive: 62, winProbPrior: 62, tag: 'Bench Energy Wing', note: 'Instant transition and spot-up scoring.' },
+          { rank: 9, playerOrTarget: 'Marcus Lee', team: 'MEL', propType: 'Rebounds + Blocks', line: 'Over 8.5 R+B', winProbLive: 61, winProbPrior: 61, tag: 'Rim-Protecting Center', note: 'Vertical shot-blocking presence in the paint.' },
+          { rank: 10, playerOrTarget: 'Jaylen Adams', team: 'SYD', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 60, winProbPrior: 60, tag: 'Pull-Up 3PT Guard', note: 'High perimeter attempt volume at Qudos Bank Arena.' }
+        ]
+      },
+      {
+        id: 'ob-20261216-euro-fener-pao',
+        sport: 'other-bball',
+        date: '2026-12-16',
+        league: 'EuroLeague',
+        timePHT: '1:30 AM PHT',
+        statusBadge: 'Scheduled • 1:30 AM PHT',
+        awayTeam: 'Panathinaikos BC',
+        homeTeam: 'Fenerbahçe Beko',
+        awayProbLive: 46,
+        homeProbLive: 54,
+        awayProbPrior: 46,
+        homeProbPrior: 54,
+        injuries: [
+          { team: 'FBB', detail: 'Nigel Hayes-Davis & Wade Baldwin IV active in Istanbul.' },
+          { team: 'PAO', detail: 'Kendrick Nunn, Mathias Lessort & Kostas Sloukas active.' }
+        ],
+        strategy: 'Fenerbahçe’s home defensive physicality with Nigel Hayes-Davis and Wade Baldwin IV tests Panathinaikos’s elite guard-big duo of Kendrick Nunn and Mathias Lessort.',
+        statsEdge: 'Hayes-Davis & Baldwin vs Kendrick Nunn & Mathias Lessort',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Kendrick Nunn', team: 'PAO', propType: 'Points', line: 'Over 18.5 PTS', winProbLive: 71, winProbPrior: 71, tag: 'Primary Isolation Guard', note: 'High pull-up and drive volume in marquee EuroLeague clash.' },
+          { rank: 2, playerOrTarget: 'Nigel Hayes-Davis', team: 'FBB', propType: 'Points + Rebounds', line: 'Over 21.5 P+R', winProbLive: 69, winProbPrior: 69, tag: 'Two-Way Forward Hub', note: 'Heavy 34+ minute workload at home.' },
+          { rank: 3, playerOrTarget: 'Mathias Lessort', team: 'PAO', propType: 'Points + Rebounds', line: 'Over 20.5 P+R', winProbLive: 68, winProbPrior: 68, tag: 'Physical Roll & Glass Big', note: 'Elite paint finishing and offensive rebounding.' },
+          { rank: 4, playerOrTarget: 'Wade Baldwin IV', team: 'FBB', propType: 'Points + Assists', line: 'Over 19.5 P+A', winProbLive: 66, winProbPrior: 66, tag: 'Downhill PnR Guard', note: 'Primary perimeter creator for Fenerbahçe.' },
+          { rank: 5, playerOrTarget: 'Kostas Sloukas', team: 'PAO', propType: 'Assists', line: 'Over 5.5 AST', winProbLive: 65, winProbPrior: 65, tag: 'Veteran PnR Maestro', note: 'Feeds Lessort rolls and perimeter shooters.' },
+          { rank: 6, playerOrTarget: 'Tarik Biberović', team: 'FBB', propType: 'Three-Pointers Made', line: 'Over 1.5 3PM', winProbLive: 64, winProbPrior: 64, tag: 'Catch-and-Shoot Wing', note: 'High perimeter shooting efficiency at home.' },
+          { rank: 7, playerOrTarget: 'Juancho Hernangómez', team: 'PAO', propType: 'Rebounds', line: 'Over 5.5 REB', winProbLive: 63, winProbPrior: 63, tag: 'Switchable Glass Forward', note: 'Active defensive rebounding alongside Lessort.' },
+          { rank: 8, playerOrTarget: 'Bonzie Colson', team: 'FBB', propType: 'Points + Rebounds', line: 'Over 14.5 P+R', winProbLive: 62, winProbPrior: 62, tag: 'Hustle Wing & Glass', note: 'Corner 3PT spacing and offensive putbacks.' },
+          { rank: 9, playerOrTarget: 'Kendrick Nunn', team: 'PAO', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 61, winProbPrior: 61, tag: 'Off-Dribble 3PT Threat', note: 'High perimeter attempt rate in late-clock sets.' },
+          { rank: 10, playerOrTarget: 'Nicolò Melli', team: 'FBB', propType: 'Rebounds', line: 'Over 4.5 REB', winProbLive: 60, winProbPrior: 60, tag: 'High-IQ Positional Big', note: 'Boxes out Lessort on the defensive glass.' }
+        ]
+      },
+      {
+        id: 'ob-20261217-pba-tnt-meralco',
+        sport: 'other-bball',
+        date: '2026-12-17',
+        league: 'PBA',
+        timePHT: '7:30 PM PHT',
+        statusBadge: 'Scheduled • 7:30 PM PHT',
+        awayTeam: 'Meralco Bolts',
+        homeTeam: 'TNT Tropang Giga',
+        awayProbLive: 47,
+        homeProbLive: 53,
+        awayProbPrior: 47,
+        homeProbPrior: 53,
+        injuries: [
+          { team: 'TNT', detail: 'Rondae Hollis-Jefferson & Calvin Oftana active for TNT.' },
+          { team: 'MERALCO', detail: 'Chris Newsome & Allen Durham active on Meralco’s half-court unit.' }
+        ],
+        strategy: 'Rondae Hollis-Jefferson and Calvin Oftana bring perimeter spacing and transition energy for TNT against Chris Newsome and Allen Durham’s physical half-court execution.',
+        statsEdge: 'RHJ & Oftana Spacing vs Newsome & Durham Half-Court Physicality',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Rondae Hollis-Jefferson', team: 'TNT', propType: 'Points + Rebounds + Assists', line: 'Over 41.5 PRA', winProbLive: 73, winProbPrior: 73, tag: 'Two-Way Point-Forward', note: 'Dominant all-around usage across 42+ minutes.' },
+          { rank: 2, playerOrTarget: 'Allen Durham', team: 'MERALCO', propType: 'Points + Rebounds', line: 'Over 34.5 P+R', winProbLive: 70, winProbPrior: 70, tag: 'Physical Paint Anchor', note: 'Bully-ball paint scoring and defensive glass control.' },
+          { rank: 3, playerOrTarget: 'Calvin Oftana', team: 'TNT', propType: 'Points', line: 'Over 17.5 PTS', winProbLive: 68, winProbPrior: 68, tag: '3-and-D Wing Scorer', note: 'High catch-and-shoot volume off RHJ drive-and-kicks.' },
+          { rank: 4, playerOrTarget: 'Chris Newsome', team: 'MERALCO', propType: 'Points + Assists', line: 'Over 21.5 P+A', winProbLive: 66, winProbPrior: 66, tag: 'Primary Local Creator', note: 'Midrange pull-ups and PnR orchestration with Durham.' },
+          { rank: 5, playerOrTarget: 'Rondae Hollis-Jefferson', team: 'TNT', propType: 'Rebounds', line: 'Over 11.5 REB', winProbLive: 65, winProbPrior: 65, tag: 'Relentless Glass Motor', note: 'Active offensive and defensive rebounding.' },
+          { rank: 6, playerOrTarget: 'Roger Pogoy', team: 'TNT', propType: 'Three-Pointers Made', line: 'Over 2.5 3PM', winProbLive: 64, winProbPrior: 64, tag: 'Perimeter Volume Shooter', note: 'High catch-and-shoot attempt rate.' },
+          { rank: 7, playerOrTarget: 'Cliff Hodge', team: 'MERALCO', propType: 'Rebounds', line: 'Over 7.5 REB', winProbLive: 63, winProbPrior: 63, tag: 'Hustle Forward', note: 'Offensive glass crashes and physical box-outs.' },
+          { rank: 8, playerOrTarget: 'Rey Nambatac', team: 'TNT', propType: 'Points + Assists', line: 'Over 15.5 P+A', winProbLive: 62, winProbPrior: 62, tag: 'Secondary Guard Creator', note: 'Perimeter shooting and PnR ball-handling.' },
+          { rank: 9, playerOrTarget: 'Bong Quinto', team: 'MERALCO', propType: 'Points', line: 'Over 11.5 PTS', winProbLive: 61, winProbPrior: 61, tag: 'Post-Up & Cutter Wing', note: 'Consistent half-court scoring role.' },
+          { rank: 10, playerOrTarget: 'Poy Erram', team: 'TNT', propType: 'Rebounds + Blocks', line: 'Over 8.5 R+B', winProbLive: 60, winProbPrior: 60, tag: 'Interior Rim Protector', note: 'Key paint defender against Allen Durham.' }
+        ]
+      },
+
+      // =====================================================================
+      // SOCCER (PREMIER LEAGUE, LA LIGA, CHAMPIONS LEAGUE) — DEC 14 TO DEC 17
+      // =====================================================================
+      {
+        id: 'soc-20261214-epl-ars-che',
+        sport: 'soccer',
+        date: '2026-12-14',
+        league: 'Premier League',
+        timePHT: '10:30 PM PHT',
+        statusBadge: 'Upcoming • 10:30 PM PHT',
+        awayTeam: 'Chelsea FC',
+        homeTeam: 'Arsenal FC',
+        awayProbLive: 27,
+        homeProbLive: 51,
+        drawProbLive: 22,
+        awayProbPrior: 28,
+        homeProbPrior: 50,
+        drawProbPrior: 22,
+        injuries: [
+          { team: 'ARS', detail: 'Bukayo Saka, Martin Ødegaard & Declan Rice fit for London derby.' },
+          { team: 'CHE', detail: 'Cole Palmer & Nicolas Jackson active on Chelsea frontline.' }
+        ],
+        strategy: 'Arsenal’s high-press territorial control through Bukayo Saka and Martin Ødegaard tests Chelsea’s direct transition counters led by Cole Palmer.',
+        statsEdge: 'ARS Territorial Press (Saka/Ødegaard) vs CHE Counters (Palmer)',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Bukayo Saka', team: 'ARS', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 73, winProbPrior: 72, tag: 'Right-Wing Overload & Pens', note: 'Primary cutting-inside shot generator and penalty taker.' },
+          { rank: 2, playerOrTarget: 'Cole Palmer', team: 'CHE', propType: 'Shots on Target', line: 'Over 0.5 SoT', winProbLive: 71, winProbPrior: 71, tag: 'Central Transition Hub', note: 'Chelsea’s primary half-space shooter and set-piece taker.' },
+          { rank: 3, playerOrTarget: 'Martin Ødegaard', team: 'ARS', propType: 'Key Passes / Chances Created', line: 'Over 2.5 Key Passes', winProbLive: 69, winProbPrior: 68, tag: 'Right Half-Space Creator', note: 'High final-third pass volume against Chelsea’s block.' },
+          { rank: 4, playerOrTarget: 'Declan Rice', team: 'ARS', propType: 'Tackles + Interceptions', line: 'Over 3.5 T+I', winProbLive: 67, winProbPrior: 66, tag: 'Midfield Transition Stopper', note: 'Breaks up Chelsea counter-attacks through central channels.' },
+          { rank: 5, playerOrTarget: 'Bukayo Saka', team: 'ARS', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 66, winProbPrior: 65, tag: 'Derby Talisman', note: 'Involved in over 45% of Arsenal home xG.' },
+          { rank: 6, playerOrTarget: 'Moisés Caicedo', team: 'CHE', propType: 'Tackles', line: 'Over 3.5 Tackles', winProbLive: 65, winProbPrior: 65, tag: 'Ball-Winning Pivot', note: 'Heavy defensive workload against Ødegaard and Rice.' },
+          { rank: 7, playerOrTarget: 'Kai Havertz', team: 'ARS', propType: 'Shots', line: 'Over 2.5 Shots', winProbLive: 64, winProbPrior: 63, tag: 'Box Aerial & Late Runner', note: 'High box touch volume from Saka/Rice crosses.' },
+          { rank: 8, playerOrTarget: 'Nicolas Jackson', team: 'CHE', propType: 'Shots on Target', line: 'Over 0.5 SoT', winProbLive: 63, winProbPrior: 62, tag: 'Vertical Channel Runner', note: 'Stretches Arsenal’s high defensive line in transition.' },
+          { rank: 9, playerOrTarget: 'Gabriel Magalhães', team: 'ARS', propType: 'Headed Shots', line: 'Over 0.5 Headed Shots', winProbLive: 62, winProbPrior: 61, tag: 'Set-Piece Aerial Target', note: 'Primary target on Saka and Rice in-swinging corners.' },
+          { rank: 10, playerOrTarget: 'Cole Palmer', team: 'CHE', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 60, winProbPrior: 60, tag: 'Counter-Attack Catalyst', note: 'Direct involvement in nearly every Chelsea transition.' }
+        ]
+      },
+      {
+        id: 'soc-20261215-laliga-rma-bar',
+        sport: 'soccer',
+        date: '2026-12-15',
+        league: 'La Liga',
+        timePHT: '4:00 AM PHT',
+        statusBadge: 'Scheduled • 4:00 AM PHT',
+        awayTeam: 'FC Barcelona',
+        homeTeam: 'Real Madrid',
+        awayProbLive: 31,
+        homeProbLive: 46,
+        drawProbLive: 23,
+        awayProbPrior: 31,
+        homeProbPrior: 46,
+        drawProbPrior: 23,
+        injuries: [
+          { team: 'RMA', detail: 'Kylian Mbappé, Vinícius Júnior & Jude Bellingham fit at the Bernabéu.' },
+          { team: 'BAR', detail: 'Lamine Yamal, Raphinha & Robert Lewandowski active.' }
+        ],
+        strategy: 'Real Madrid’s vertical transition speed with Kylian Mbappé and Vinícius Júnior attacks the space behind Barcelona’s aggressive high line.',
+        statsEdge: 'Mbappé & Vinícius Vertical Runs vs BAR High Defensive Line',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Kylian Mbappé', team: 'RMA', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 75, winProbPrior: 75, tag: 'Vertical Pace vs High Line', note: 'Repeatedly attacks space behind Barcelona’s offside trap.' },
+          { rank: 2, playerOrTarget: 'Vinícius Júnior', team: 'RMA', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 72, winProbPrior: 72, tag: 'Left-Channel 1v1 Dribbler', note: 'High transition shot volume at the Bernabéu.' },
+          { rank: 3, playerOrTarget: 'Lamine Yamal', team: 'BAR', propType: 'Shots on Target', line: 'Over 0.5 SoT', winProbLive: 70, winProbPrior: 70, tag: 'Inverted Right-Wing Creator', note: 'Cuts inside onto left foot for high-volume curled shots.' },
+          { rank: 4, playerOrTarget: 'Robert Lewandowski', team: 'BAR', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 68, winProbPrior: 68, tag: 'Penalty-Box Finisher', note: 'Focal point of Yamal and Raphinha final-third service.' },
+          { rank: 5, playerOrTarget: 'Jude Bellingham', team: 'RMA', propType: 'Shots', line: 'Over 2.5 Shots', winProbLive: 67, winProbPrior: 67, tag: 'Late Box Crasher', note: 'Arrives into open pockets behind Mbappé and Vinícius.' },
+          { rank: 6, playerOrTarget: 'Raphinha', team: 'BAR', propType: 'Key Passes / Chances Created', line: 'Over 2.5 Key Passes', winProbLive: 66, winProbPrior: 66, tag: 'High-Press & Set-Piece Hub', note: 'Primary transition pass and corner delivery taker.' },
+          { rank: 7, playerOrTarget: 'Federico Valverde', team: 'RMA', propType: 'Shots', line: 'Over 1.5 Shots', winProbLive: 64, winProbPrior: 64, tag: 'Box-to-Box Long-Range Engine', note: 'Strikes from edge of box on second balls.' },
+          { rank: 8, playerOrTarget: 'Pedri', team: 'BAR', propType: 'Passes Completed', line: 'Over 68.5 Passes', winProbLive: 63, winProbPrior: 63, tag: 'Tempo-Setting Metronome', note: 'High possession circulation through midfield.' },
+          { rank: 9, playerOrTarget: 'Kylian Mbappé', team: 'RMA', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 62, winProbPrior: 62, tag: 'El Clásico Transition Threat', note: 'High xG + xA projection in open match.' },
+          { rank: 10, playerOrTarget: 'Aurélien Tchouaméni', team: 'RMA', propType: 'Tackles + Interceptions', line: 'Over 3.5 T+I', winProbLive: 60, winProbPrior: 60, tag: 'Defensive Screen Pivot', note: 'Shields backline against Yamal and Pedri combinations.' }
+        ]
+      },
+      {
+        id: 'soc-20261216-ucl-bay-int',
+        sport: 'soccer',
+        date: '2026-12-16',
+        league: 'Champions League',
+        timePHT: '4:00 AM PHT',
+        statusBadge: 'Scheduled • 4:00 AM PHT',
+        awayTeam: 'Inter Milan',
+        homeTeam: 'Bayern Munich',
+        awayProbLive: 28,
+        homeProbLive: 49,
+        drawProbLive: 23,
+        awayProbPrior: 28,
+        homeProbPrior: 49,
+        drawProbPrior: 23,
+        injuries: [
+          { team: 'BAY', detail: 'Harry Kane, Jamal Musiala & Michael Olise healthy at Allianz Arena.' },
+          { team: 'INT', detail: 'Lautaro Martínez, Marcus Thuram & Nicolò Barella active.' }
+        ],
+        strategy: 'Bayern Munich’s home pressing and wide overloads through Jamal Musiala and Michael Olise test Inter Milan’s compact 3-5-2 block and Lautaro/Thuram counters.',
+        statsEdge: 'BAY Wide Overload (Kane/Musiala) vs INT Compact 3-5-2 Counters',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Harry Kane', team: 'BAY', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 74, winProbPrior: 74, tag: 'Clinical Box & Pen Taker', note: 'High shot volume and penalty duty at Allianz Arena.' },
+          { rank: 2, playerOrTarget: 'Jamal Musiala', team: 'BAY', propType: 'Shots', line: 'Over 2.5 Shots', winProbLive: 71, winProbPrior: 71, tag: 'Half-Space Dribbler', note: 'Unlocks compact blocks with tight-space carries.' },
+          { rank: 3, playerOrTarget: 'Lautaro Martínez', team: 'INT', propType: 'Shots on Target', line: 'Over 0.5 SoT', winProbLive: 69, winProbPrior: 69, tag: 'Counter-Attack Striker', note: 'Primary box finisher on Inter’s vertical breaks.' },
+          { rank: 4, playerOrTarget: 'Joshua Kimmich', team: 'BAY', propType: 'Passes Completed', line: 'Over 78.5 Passes', winProbLive: 67, winProbPrior: 67, tag: 'Deep Circulation Hub', note: 'Controls Bayern’s territorial possession in Munich.' },
+          { rank: 5, playerOrTarget: 'Michael Olise', team: 'BAY', propType: 'Key Passes / Chances Created', line: 'Over 2.5 Key Passes', winProbLive: 66, winProbPrior: 66, tag: 'Right-Wing Delivery & Corners', note: 'High cross and set-piece creation volume.' },
+          { rank: 6, playerOrTarget: 'Nicolò Barella', team: 'INT', propType: 'Tackles + Interceptions', line: 'Over 3.5 T+I', winProbLive: 65, winProbPrior: 65, tag: 'Box-to-Box Pressing Engine', note: 'Heavy defensive duels against Musiala and Kimmich.' },
+          { rank: 7, playerOrTarget: 'Marcus Thuram', team: 'INT', propType: 'Shots', line: 'Over 1.5 Shots', winProbLive: 64, winProbPrior: 64, tag: 'Transition Channel Runner', note: 'Exploits space behind Bayern’s high fullbacks.' },
+          { rank: 8, playerOrTarget: 'Harry Kane', team: 'BAY', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 63, winProbPrior: 63, tag: 'Home UCL Talisman', note: 'Drops deep to link play with Musiala and Olise.' },
+          { rank: 9, playerOrTarget: 'Federico Dimarco', team: 'INT', propType: 'Crosses / Key Passes', line: 'Over 1.5 Key Passes', winProbLive: 61, winProbPrior: 61, tag: 'Left Wingback Delivery', note: 'Early whipped crosses to Lautaro and Thuram.' },
+          { rank: 10, playerOrTarget: 'Alphonso Davies', team: 'BAY', propType: 'Tackles', line: 'Over 2.5 Tackles', winProbLive: 60, winProbPrior: 60, tag: 'Recovery Pace Fullback', note: 'Tracks Inter’s right-side transition runs.' }
+        ]
+      },
+      {
+        id: 'soc-20261217-epl-mci-liv',
+        sport: 'soccer',
+        date: '2026-12-17',
+        league: 'Premier League',
+        timePHT: '4:00 AM PHT',
+        statusBadge: 'Scheduled • 4:00 AM PHT',
+        awayTeam: 'Liverpool FC',
+        homeTeam: 'Manchester City',
+        awayProbLive: 32,
+        homeProbLive: 44,
+        drawProbLive: 24,
+        awayProbPrior: 32,
+        homeProbPrior: 44,
+        drawProbPrior: 24,
+        injuries: [
+          { team: 'MCI', detail: 'Erling Haaland, Phil Foden & Kevin De Bruyne fit at the Etihad.' },
+          { team: 'LIV', detail: 'Mohamed Salah, Luis Díaz & Alexis Mac Allister active.' }
+        ],
+        strategy: 'Manchester City’s territorial control through Kevin De Bruyne and Erling Haaland meets Liverpool’s vertical pressing and Mohamed Salah’s transition speed.',
+        statsEdge: 'Haaland & De Bruyne Control vs Salah Vertical Transitions',
+        top10Props: [
+          { rank: 1, playerOrTarget: 'Erling Haaland', team: 'MCI', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 75, winProbPrior: 75, tag: 'Elite Box Volume & Pens', note: 'High xG shot volume at the Etihad Stadium.' },
+          { rank: 2, playerOrTarget: 'Mohamed Salah', team: 'LIV', propType: 'Shots on Target', line: 'Over 1.5 SoT', winProbLive: 72, winProbPrior: 72, tag: 'Transition & Penalty Taker', note: 'Primary cutting-inside threat against City’s high line.' },
+          { rank: 3, playerOrTarget: 'Kevin De Bruyne', team: 'MCI', propType: 'Key Passes / Chances Created', line: 'Over 2.5 Key Passes', winProbLive: 70, winProbPrior: 70, tag: 'Right Half-Space Delivery', note: 'Direct through-balls and crosses to Haaland.' },
+          { rank: 4, playerOrTarget: 'Phil Foden', team: 'MCI', propType: 'Shots', line: 'Over 2.5 Shots', winProbLive: 68, winProbPrior: 68, tag: 'Pocket Turn & Shoot', note: 'High shot rate from the edge of the penalty area.' },
+          { rank: 5, playerOrTarget: 'Mohamed Salah', team: 'LIV', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 67, winProbPrior: 67, tag: 'Big-Match Talisman', note: 'Consistent goal contribution rate vs Manchester City.' },
+          { rank: 6, playerOrTarget: 'Alexis Mac Allister', team: 'LIV', propType: 'Tackles + Interceptions', line: 'Over 3.5 T+I', winProbLive: 65, winProbPrior: 65, tag: 'Midfield Press Anchor', note: 'High duel volume against De Bruyne and Foden.' },
+          { rank: 7, playerOrTarget: 'Erling Haaland', team: 'MCI', propType: 'Goal or Assist', line: 'Over 0.5 G+A', winProbLive: 64, winProbPrior: 64, tag: 'Home Focal Point', note: 'Primary finisher in high-total Premier League clash.' },
+          { rank: 8, playerOrTarget: 'Luis Díaz', team: 'LIV', propType: 'Shots', line: 'Over 2.5 Shots', winProbLive: 63, winProbPrior: 63, tag: 'Direct Left-Wing Runner', note: 'Exploits space in transition down Liverpool’s left.' },
+          { rank: 9, playerOrTarget: 'Trent Alexander-Arnold', team: 'LIV', propType: 'Key Passes / Chances Created', line: 'Over 1.5 Key Passes', winProbLive: 61, winProbPrior: 61, tag: 'Long-Range Transition Passer', note: 'Launches early diagonals to Salah and Díaz.' },
+          { rank: 10, playerOrTarget: 'Joško Gvardiol', team: 'MCI', propType: 'Shots', line: 'Over 1.5 Shots', winProbLive: 60, winProbPrior: 60, tag: 'Inverted Left-Back Threat', note: 'Arrives on edge of box during sustained City spells.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // UI State Controllers & Rendering Functions
+    // =========================================================================
+
+    function setActiveSport(sport) {
+      STATE.sport = sport;
+      STATE.league = 'ALL';
+      const leagueSelect = document.getElementById('leagueFilter');
+      if (leagueSelect) leagueSelect.value = 'ALL';
+
+      const tabs = ['nba', 'other-bball', 'soccer', 'players'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (!el) return;
+        if (t === sport) {
+          el.className = 'sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-sky-500 text-slate-950 sm:text-sm';
+        } else {
+          el.className = 'sport-tab flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-800 hover:text-white sm:text-sm';
+        }
+      });
+
+      populateLeagueDropdown();
+      renderAll();
+    }
+
+    function setSelectedDate(dateStr) {
+      STATE.date = dateStr;
+      document.querySelectorAll('.date-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-date') === dateStr;
+        if (isSelected) {
+          btn.className = 'date-btn flex-1 min-w-[130px] rounded-xl border px-3 py-2 text-left transition-all bg-sky-500/15 border-sky-400 text-white';
+        } else {
+          btn.className = 'date-btn flex-1 min-w-[130px] rounded-xl border px-3 py-2 text-left transition-all bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white';
+        }
+      });
+      renderAll();
+    }
+
+    function setSnapshotMode(mode) {
+      STATE.snapshotMode = mode;
+      const liveBtn = document.getElementById('modeLiveBtn');
+      const priorBtn = document.getElementById('modePriorBtn');
+      const badge = document.getElementById('lockStatusBadge');
+
+      if (mode === 'live') {
+        liveBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm';
+        priorBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        badge.textContent = 'Active: Latest Injury-Adjusted Model';
+        badge.className = 'shrink-0 self-start rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 border border-emerald-500/30 sm:self-center';
+        showToast('Switched to Latest Model with Dec 13–14 injury & lineup updates.');
+      } else {
+        priorBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all bg-amber-400 text-slate-950 shadow-sm';
+        liveBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        badge.textContent = 'Locked: 1-Day-Prior Pre-Game Baseline (-24h)';
+        badge.className = 'shrink-0 self-start rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-300 border border-amber-500/30 sm:self-center';
+        showToast('Viewing One-Day-Prior (-24h) Pre-Game Locked baseline probabilities.');
+      }
+      renderAll();
+    }
+
+    function populateLeagueDropdown() {
+      const select = document.getElementById('leagueFilter');
+      if (STATE.sport === 'players') {
+        const teams = [...new Set(PLAYERS_DATA.map((p) => p.team))].sort();
+        select.innerHTML = `<option value="ALL">All Teams (${teams.length})</option>` +
+          teams.map((tm) => `<option value="${escapeHtml(tm)}">${escapeHtml(tm)}</option>`).join('');
+        select.value = STATE.playerTeam;
+        return;
+      }
+      const sportGames = GAMES_DATA.filter((g) => g.sport === STATE.sport);
+      const leagues = [...new Set(sportGames.map((g) => g.league))];
+      select.innerHTML = `<option value="ALL">All Leagues (${leagues.length})</option>` +
+        leagues.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      select.value = STATE.league;
+    }
+
+    function handleFilterChange() {
+      STATE.search = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (STATE.sport === 'players') {
+        STATE.playerTeam = document.getElementById('leagueFilter').value;
+      } else {
+        STATE.league = document.getElementById('leagueFilter').value;
+      }
+      renderAll();
+    }
+
+    function getFilteredGames() {
+      return GAMES_DATA.filter((g) => {
+        if (g.sport !== STATE.sport) return false;
+        if (STATE.date !== 'ALL' && g.date !== STATE.date) return false;
+        if (STATE.league !== 'ALL' && g.league !== STATE.league) return false;
+        if (STATE.search) {
+          const propText = g.top10Props.map((p) => `${p.playerOrTarget} ${p.team} ${p.propType} ${p.line} ${p.tag}`).join(' ');
+          const injText = g.injuries.map((i) => `${i.team} ${i.detail}`).join(' ');
+          const hay = `${g.awayTeam} ${g.homeTeam} ${g.league} ${g.timePHT} ${g.statusBadge} ${g.strategy} ${g.statsEdge} ${propText} ${injText}`.toLowerCase();
+          if (!hay.includes(STATE.search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getFilteredPlayers() {
+      return PLAYERS_DATA.filter((p) => {
+        if (STATE.playerTeam !== 'ALL' && p.team !== STATE.playerTeam) return false;
+        if (STATE.playerStatus !== 'ALL' && p.status !== STATE.playerStatus) return false;
+        if (STATE.playerFocus !== 'ALL' && p.focus !== STATE.playerFocus) return false;
+        if (STATE.search) {
+          const hay = [
+            p.name,
+            p.team,
+            p.position,
+            p.status,
+            p.focus,
+            p.injuryNote,
+            p.availabilityWindow,
+            p.playStyle,
+            ...p.stats.map((s) => `${s.label} ${s.value}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(STATE.search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateTabCounts() {
+      ['nba', 'other-bball', 'soccer'].forEach((sp) => {
+        const c = GAMES_DATA.filter((g) => g.sport === sp && (STATE.date === 'ALL' || g.date === STATE.date)).length;
+        const badge = document.getElementById(`count-${sp}`);
+        if (badge) badge.textContent = c;
+      });
+      const playerBadge = document.getElementById('count-players');
+      if (playerBadge) playerBadge.textContent = PLAYERS_DATA.length;
+    }
+
+    function updateKPIs(items) {
+      const isPlayersTab = STATE.sport === 'players';
+      document.getElementById('visibleItemLabel').textContent = isPlayersTab ? 'players' : 'matchups';
+      document.getElementById('kpiGames').textContent = items.length;
+      document.getElementById('visibleGamesCount').textContent = items.length;
+
+      if (isPlayersTab) {
+        const activeCount = items.filter((p) => p.status === 'Active').length;
+        const watchCount = PLAYERS_DATA.filter((p) => p.status !== 'Active').length;
+        document.getElementById('kpiTopProb').textContent = '35.9 PPG';
+        document.getElementById('kpiTopTeam').textContent = 'Luka Dončić (LAL - Out Calf) • 31.6 PPG Wemby (SAS)';
+        document.getElementById('kpiTopProp').textContent = `${activeCount} Active`;
+        document.getElementById('kpiTopPropName').textContent = `${watchCount} Out / Questionable tracked`;
+        document.getElementById('kpiInjuries').textContent = watchCount;
+        return;
+      }
+
+      const isLive = STATE.snapshotMode === 'live';
+      let bestProb = 0;
+      let bestTeamLabel = 'No games on filter';
+      let bestPropProb = 0;
+      let bestPropLabel = 'No props available';
+      let injuryCount = 0;
+
+      items.forEach((g) => {
+        injuryCount += g.injuries.length;
+        if (g.sport === 'soccer') {
+          const hP = isLive ? g.homeProbLive : g.homeProbPrior;
+          const aP = isLive ? g.awayProbLive : g.awayProbPrior;
+          const dP = isLive ? g.drawProbLive : g.drawProbPrior;
+          if (hP > bestProb) { bestProb = hP; bestTeamLabel = `${g.homeTeam} (1X2)`; }
+          if (aP > bestProb) { bestProb = aP; bestTeamLabel = `${g.awayTeam} (1X2)`; }
+          if (dP > bestProb) { bestProb = dP; bestTeamLabel = `Draw (${g.homeTeam} vs ${g.awayTeam})`; }
+        } else {
+          const awayP = isLive ? g.awayProbLive : g.awayProbPrior;
+          const homeP = isLive ? g.homeProbLive : g.homeProbPrior;
+          if (awayP > bestProb) {
+            bestProb = awayP;
+            bestTeamLabel = `${g.awayTeam} @ ${g.homeTeam}`;
+          }
+          if (homeP > bestProb) {
+            bestProb = homeP;
+            bestTeamLabel = `${g.homeTeam} vs ${g.awayTeam}`;
+          }
+        }
+
+        g.top10Props.forEach((pr) => {
+          const pVal = isLive ? pr.winProbLive : pr.winProbPrior;
+          if (pVal > bestPropProb) {
+            bestPropProb = pVal;
+            bestPropLabel = `${pr.playerOrTarget} (${pr.team}) • ${pr.line}`;
+          }
+        });
+      });
+
+      document.getElementById('kpiTopProb').textContent = items.length ? `${bestProb}%` : '--%';
+      document.getElementById('kpiTopTeam').textContent = bestTeamLabel;
+      document.getElementById('kpiTopProp').textContent = items.length ? `${bestPropProb}%` : '--%';
+      document.getElementById('kpiTopPropName').textContent = bestPropLabel;
+      document.getElementById('kpiInjuries').textContent = injuryCount;
+    }
+
+    function renderSlateLeaderboard(games) {
+      const section = document.getElementById('slateLeaderboardSection');
+      if (!section) return;
+
+      if (STATE.sport === 'players' || !games.length) {
+        section.innerHTML = '';
+        return;
+      }
+
+      const isLive = STATE.snapshotMode === 'live';
+      const allProps = [];
+      games.forEach((g) => {
+        g.top10Props.forEach((pr) => {
+          allProps.push({
+            ...pr,
+            winProb: isLive ? pr.winProbLive : pr.winProbPrior,
+            matchup: `${g.awayTeam} @ ${g.homeTeam}`,
+            league: g.league,
+            date: g.date,
+            timePHT: g.timePHT
+          });
+        });
+      });
+
+      const top10Slate = allProps
+        .sort((a, b) => b.winProb - a.winProb)
+        .slice(0, 10);
+
+      const dateLabel = STATE.date === 'ALL' ? 'Full 4-Day Slate (Dec 14–17)' : STATE.date;
+
+      section.innerHTML = `
+        <div class="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#111827] via-[#0f1926] to-[#111827] p-4 sm:p-5 shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-xs font-extrabold text-emerald-300 border border-emerald-500/30">
+                10
+              </span>
+              <div>
+                <h2 class="text-sm font-extrabold uppercase tracking-wide text-white sm:text-base">
+                  Top 10 Slate-Wide Highest Win-Rate Props
+                </h2>
+                <p class="text-[11px] text-slate-400">
+                  Ranked #1 to #10 across ${escapeHtml(dateLabel)} • ${isLive ? 'Latest Injury-Adjusted Model' : '1-Day-Prior Pre-Game Lock (-24h)'}
+                </p>
+              </div>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300 border border-emerald-500/30">
+              Peak Edge: ${top10Slate[0] ? top10Slate[0].winProb + '%' : '--%'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+            ${top10Slate.map((item, idx) => {
+              const rankBadge = idx === 0
+                ? 'bg-amber-400 text-slate-950'
+                : idx < 3
+                  ? 'bg-emerald-400 text-slate-950'
+                  : 'bg-slate-800 text-sky-300 border border-slate-700';
+              return `
+                <div class="rounded-xl border border-slate-800/90 bg-slate-950/75 p-3 flex flex-col justify-between gap-2 hover:border-emerald-500/40 transition">
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${rankBadge}">
+                        #${idx + 1}
+                      </span>
+                      <span class="text-xs font-extrabold text-emerald-300 tabular-nums">${item.winProb}%</span>
+                    </div>
+                    <div class="pt-0.5">
+                      <div class="truncate text-xs font-extrabold text-white" title="${escapeHtml(item.playerOrTarget)}">
+                        ${escapeHtml(item.playerOrTarget)} <span class="text-[10px] font-bold text-sky-400">(${escapeHtml(item.team)})</span>
+                      </div>
+                      <div class="truncate text-[11px] font-semibold text-sky-200">${escapeHtml(item.line)}</div>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 pt-1 border-t border-slate-800/70">
+                    <div class="truncate text-[10px] font-medium text-amber-300" title="${escapeHtml(item.tag)}">${escapeHtml(item.tag)}</div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div style="width: ${item.winProb}%" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"></div>
+                    </div>
+                    <div class="truncate text-[10px] text-slate-400">${escapeHtml(item.matchup)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePropsAccordion(gameId) {
+      STATE.expandedProps[gameId] = STATE.expandedProps[gameId] === false ? true : false;
+      renderAll();
+    }
+
+    function renderGames(games) {
+      const container = document.getElementById('gamesContainer');
+      if (!games.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-slate-800 bg-[#111827] p-8 text-center">
+            <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-slate-800 text-sky-400">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-white">No matchups match your current filter</h3>
+            <p class="mt-1 text-xs text-slate-400">Try switching dates (Dec 14–17 or Full Slate), clearing search text, or selecting "All Leagues".</p>
+            <button type="button" onclick="resetFilters()" class="mt-4 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400 transition">
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const isLive = STATE.snapshotMode === 'live';
+
+      container.innerHTML = games.map((g) => {
+        const awayProb = isLive ? g.awayProbLive : g.awayProbPrior;
+        const homeProb = isLive ? g.homeProbLive : g.homeProbPrior;
+        const drawProb = g.sport === 'soccer' ? (isLive ? g.drawProbLive : g.drawProbPrior) : 0;
+        const isExpanded = STATE.expandedProps[g.id] !== false;
+
+        const sortedProps = [...g.top10Props]
+          .sort((a, b) => (isLive ? b.winProbLive - a.winProbLive : b.winProbPrior - a.winProbPrior))
+          .slice(0, 10);
+
+        const statusColor = g.statusBadge.includes('Final')
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : g.statusBadge.includes('Live')
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
+        return `
+          <article class="rounded-2xl border border-slate-800/90 bg-[#111827] p-4 sm:p-5 shadow-xl transition hover:border-slate-700/90 space-y-4">
+            <!-- Matchup Top Meta -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-200 border border-slate-700">
+                  ${escapeHtml(g.league)}
+                </span>
+                <span class="text-xs font-semibold text-slate-400 tabular-nums">${escapeHtml(g.date)} • ${escapeHtml(g.timePHT)}</span>
+                <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusColor}">
+                  ${escapeHtml(g.statusBadge)}
+                </span>
+              </div>
+              <div class="text-[11px] font-medium text-slate-400">
+                Edge Key: <span class="text-sky-300 font-semibold">${escapeHtml(g.statsEdge)}</span>
+              </div>
+            </div>
+
+            <!-- Teams & Predicted Winning Probabilities -->
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+              <div class="lg:col-span-7 space-y-2.5">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Away</span>
+                    <span class="truncate text-sm font-extrabold text-white sm:text-base">${escapeHtml(g.awayTeam)}</span>
+                  </div>
+                  <span class="text-base font-extrabold text-sky-300 tabular-nums sm:text-lg">${awayProb}%</span>
+                </div>
+
+                ${g.sport === 'soccer' ? `
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Draw</span>
+                    <span class="truncate text-xs font-bold text-slate-300 sm:text-sm">Draw (1X2)</span>
+                  </div>
+                  <span class="text-sm font-extrabold text-amber-300 tabular-nums">${drawProb}%</span>
+                </div>
+                ` : ''}
+
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">Home</span>
+                    <span class="truncate text-sm font-extrabold text-white sm:text-base">${escapeHtml(g.homeTeam)}</span>
+                  </div>
+                  <span class="text-base font-extrabold text-emerald-400 tabular-nums sm:text-lg">${homeProb}%</span>
+                </div>
+
+                <!-- Probability Bar -->
+                <div class="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div style="width: ${awayProb}%" class="bg-sky-400 transition-all duration-300" title="${escapeHtml(g.awayTeam)}: ${awayProb}%"></div>
+                  ${g.sport === 'soccer' ? `<div style="width: ${drawProb}%" class="bg-amber-400 transition-all duration-300" title="Draw: ${drawProb}%"></div>` : ''}
+                  <div style="width: ${homeProb}%" class="bg-emerald-400 transition-all duration-300" title="${escapeHtml(g.homeTeam)}: ${homeProb}%"></div>
+                </div>
+              </div>
+
+              <!-- Strategy & Injury Notes -->
+              <div class="lg:col-span-5 space-y-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Tactical &amp; Stats Breakdown</div>
+                  <p class="mt-0.5 text-xs leading-relaxed text-slate-300">${escapeHtml(g.strategy)}</p>
+                </div>
+                <div class="border-t border-slate-800/80 pt-2 space-y-1">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Injury &amp; Availability Status</div>
+                  ${g.injuries.map((inj) => `
+                    <div class="text-[11px] text-slate-300 leading-snug">
+                      <span class="font-bold text-white">${escapeHtml(inj.team)}:</span> ${escapeHtml(inj.detail)}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Top 10 Highest Win-Rate Props Per Game (2-Column Structured Grid) -->
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/45 overflow-hidden">
+              <button
+                type="button"
+                onclick="togglePropsAccordion('${escapeHtml(g.id)}')"
+                class="flex w-full items-center justify-between px-4 py-2.5 text-left bg-slate-900/75 hover:bg-slate-900 transition"
+              >
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 border border-emerald-500/30">
+                    TOP 10 HIGHEST WIN-RATE PROPS
+                  </span>
+                  <span class="text-xs font-bold text-white sm:text-sm">Ranked #1 through #10 for This Matchup</span>
+                </div>
+                <span class="text-xs font-semibold text-sky-400">${isExpanded ? 'Hide' : 'Show'}</span>
+              </button>
+
+              ${isExpanded ? `
+              <div class="p-3 sm:p-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                ${sortedProps.map((pr, idx) => {
+                  const pProb = isLive ? pr.winProbLive : pr.winProbPrior;
+                  const badgeCls = pProb >= 70
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : pProb >= 64
+                      ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                      : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                  const rankPill = idx === 0
+                    ? 'bg-amber-400 text-slate-950'
+                    : idx < 3
+                      ? 'bg-emerald-400 text-slate-950'
+                      : 'bg-slate-800 text-slate-200 border border-slate-700';
+
+                  return `
+                    <div class="rounded-xl border border-slate-800/90 bg-[#111827]/90 p-3 flex flex-col justify-between gap-2 hover:border-slate-700 transition">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2 min-w-0">
+                          <span class="mt-0.5 inline-flex h-5 w-7 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold tabular-nums ${rankPill}">
+                            #${idx + 1}
+                          </span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              <span class="truncate text-xs font-extrabold text-white sm:text-sm">${escapeHtml(pr.playerOrTarget)}</span>
+                              <span class="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-sky-300 border border-slate-700">${escapeHtml(pr.team)}</span>
+                            </div>
+                            <div class="text-xs font-bold text-sky-200">${escapeHtml(pr.line)}</div>
+                          </div>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${badgeCls}">
+                          ${pProb}%
+                        </span>
+                      </div>
+
+                      <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                          <span class="inline-flex items-center rounded-md bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200 border border-amber-500/20">
+                            ${escapeHtml(pr.tag)}
+                          </span>
+                          <span class="text-[10px] text-slate-400">${escapeHtml(pr.propType)}</span>
+                        </div>
+                        <p class="text-[11px] leading-snug text-slate-300">${escapeHtml(pr.note)}</p>
+                        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div style="width: ${pProb}%" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderPlayerCardsGrid(players) {
+      if (!players.length) {
+        return `
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 text-center">
+            <h4 class="text-sm font-bold text-white">No players match your current filter</h4>
+            <p class="mt-1 text-xs text-slate-400">Reset player status, focus, team, or search text to view all 28 verified NBA players.</p>
+            <button type="button" onclick="resetPlayerFilters()" class="mt-3 rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950">
+              Reset Player Filters
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          ${players.map((p) => {
+            const statusStyle = p.status === 'Active'
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+            return `
+              <article class="rounded-2xl border border-slate-800/90 bg-slate-950/65 p-4 flex flex-col justify-between gap-3 hover:border-slate-700 transition">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h4 class="text-sm font-extrabold text-white sm:text-base">${escapeHtml(p.name)}</h4>
+                        <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-sky-300 border border-slate-700">${escapeHtml(p.team)}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400">${escapeHtml(p.position)} • <span class="text-slate-300">${escapeHtml(p.focus)}</span></div>
+                    </div>
+                    <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${statusStyle}">
+                      ${escapeHtml(p.status)}
+                    </span>
+                  </div>
+
+                  <!-- Verified 2026-27 Stats -->
+                  <div class="flex flex-wrap gap-2">
+                    ${p.stats.map((st) => `
+                      <div class="rounded-xl border border-slate-800 bg-[#111827] px-3 py-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1.5">${escapeHtml(st.label)}</span>
+                        <span class="text-xs font-extrabold text-emerald-300 tabular-nums sm:text-sm">${escapeHtml(st.value)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- Play Style -->
+                  <div class="rounded-xl border border-slate-800/80 bg-[#111827]/80 p-2.5">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Play Style</div>
+                    <p class="mt-0.5 text-xs leading-relaxed text-slate-200">${escapeHtml(p.playStyle)}</p>
+                  </div>
+                </div>
+
+                <!-- Injury & Availability Status -->
+                <div class="rounded-xl border border-amber-500/20 bg-amber-950/15 p-2.5 text-[11px]">
+                  <div class="font-bold text-amber-200">${escapeHtml(p.availabilityWindow)}</div>
+                  <div class="mt-0.5 text-slate-300 leading-snug">${escapeHtml(p.injuryNote)}</div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPlayersHub(players) {
+      const container = document.getElementById('gamesContainer');
+      const statuses = ['ALL', 'Active', 'Questionable', 'Out'];
+      const focuses = ['ALL', 'Scoring & Playmaking', 'Scoring & Rebounding', 'Two-Way & Scoring', 'Two-Way & Playmaking', 'Playmaking & Rebounding'];
+
+      const headerBlock = `
+        <div class="rounded-2xl border border-slate-800 bg-[#111827] p-4 sm:p-5 space-y-3 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white sm:text-lg">Player Scouting, 2026–27 Stats &amp; Injury Hub</h2>
+              <p class="text-xs text-slate-400">Verified 2026–27 averages, play styles, and Dec 13–14, 2026 injury statuses in PHT (+08:00). Model probabilities and prop win rates are analytical estimates, not guarantees.</p>
+            </div>
+            <span class="rounded-lg bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300 border border-sky-500/30 tabular-nums">
+              ${players.length} / ${PLAYERS_DATA.length} Players
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Injury Status:</span>
+            ${statuses.map((st) => {
+              const active = STATE.playerStatus === st;
+              return `
+                <button
+                  type="button"
+                  onclick="setPlayerStatus('${escapeHtml(st)}')"
+                  class="rounded-lg px-3 py-1 text-xs font-semibold transition ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}"
+                >
+                  ${st === 'ALL' ? 'All Statuses' : escapeHtml(st)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Role Focus:</span>
+            ${focuses.map((fc) => {
+              const active = STATE.playerFocus === fc;
+              return `
+                <button
+                  type="button"
+                  onclick="setPlayerFocus('${escapeHtml(fc)}')"
+                  class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${active ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'}"
+                >
+                  ${fc === 'ALL' ? 'All Roles' : escapeHtml(fc)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = headerBlock + renderPlayerCardsGrid(players);
+    }
+
+    function renderPersistentPlayerSection() {
+      const section = document.getElementById('playerScoutingSection');
+      if (!section) return;
+
+      if (STATE.sport === 'players') {
+        section.innerHTML = '';
+        return;
+      }
+
+      const statuses = ['ALL', 'Active', 'Questionable', 'Out'];
+      const filtered = getFilteredPlayers();
+
+      section.innerHTML = `
+        <div class="rounded-2xl border border-slate-800/90 bg-[#111827] p-4 sm:p-5 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+            <div>
+              <h2 class="text-sm font-extrabold uppercase tracking-wide text-white sm:text-base">
+                Verified 2026–27 NBA Player Scouting, Stats &amp; Injury Matrix
+              </h2>
+              <p class="text-xs text-slate-400">
+                Quick-reference stats, play styles, and Dec 13–14 injury updates alongside today’s matchup slate.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${statuses.map((st) => {
+                const active = STATE.playerStatus === st;
+                return `
+                  <button
+                    type="button"
+                    onclick="setPlayerStatus('${escapeHtml(st)}')"
+                    class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${active ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}"
+                  >
+                    ${st === 'ALL' ? 'All' : escapeHtml(st)}
+                  </button>
+                `;
+              }).join('')}
+              <button
+                type="button"
+                onclick="setActiveSport('players')"
+                class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-sky-300 border border-sky-500/30 hover:bg-slate-800 transition"
+              >
+                Full Hub View
+              </button>
+            </div>
+          </div>
+          ${renderPlayerCardsGrid(filtered)}
+        </div>
+      `;
+    }
+
+    function setPlayerStatus(status) {
+      STATE.playerStatus = status;
+      renderAll();
+    }
+
+    function setPlayerFocus(focus) {
+      STATE.playerFocus = focus;
+      renderAll();
+    }
+
+    function resetPlayerFilters() {
+      STATE.playerTeam = 'ALL';
+      STATE.playerStatus = 'ALL';
+      STATE.playerFocus = 'ALL';
+      STATE.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('leagueFilter').value = 'ALL';
+      renderAll();
+    }
+
+    function resetFilters() {
+      STATE.league = 'ALL';
+      STATE.playerTeam = 'ALL';
+      STATE.playerStatus = 'ALL';
+      STATE.playerFocus = 'ALL';
+      STATE.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('leagueFilter').value = 'ALL';
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      updateTabCounts();
+      if (STATE.sport === 'players') {
+        const filteredPlayers = getFilteredPlayers();
+        updateKPIs(filteredPlayers);
+        renderSlateLeaderboard([]);
+        renderPlayersHub(filteredPlayers);
+        renderPersistentPlayerSection();
+        return;
+      }
+      const filtered = getFilteredGames();
+      updateKPIs(filtered);
+      renderSlateLeaderboard(filtered);
+      renderGames(filtered);
+      renderPersistentPlayerSection();
+    }
+
+    // Initialize dashboard on load
+    document.addEventListener('DOMContentLoaded', () => {
+      populateLeagueDropdown();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
